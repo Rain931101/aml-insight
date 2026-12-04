@@ -18,10 +18,12 @@
 ## 目前進度
 
 - [x] Week 1：環境、資料取得、資料檢查、標籤與洩漏分析、資料字典、建模決策初稿
-- [ ] Week 2：特徵工程、Rule-based、XGBoost、評估流程
-- [ ] Week 3：圖建構、GraphSAGE
-- [ ] Week 4–5：模型比較、SHAP、GNNExplainer、消融
-- [ ] Week 6–8：Streamlit 平台、穩定性、報告與 Demo
+- [x] Week 2：特徵工程、Rule-based、XGBoost、評估流程
+- [x] Week 3：圖建構、GraphSAGE
+- [x] Week 4–5：模型比較（E1 五 seeds 正式結果）、SHAP、GNNExplainer、消融
+- [x] Week 6–7：Streamlit 研究工作台（已部署雲端）、時間轉移與穩定性分析、系統整合
+- [x] Week 8 文件：資料與方法（[`docs/methods_data_and_graph.md`](docs/methods_data_and_graph.md)）、研究補強報告（[`reports/research_extension_2026-11-23/research_report.md`](reports/research_extension_2026-11-23/research_report.md)）、系統設計（[`docs/system_design.md`](docs/system_design.md)）、Demo 腳本（[`docs/demo_script.md`](docs/demo_script.md)）
+- [ ] Week 8 收尾：論文整合、簡報、Demo 彩排
 
 ## Week 1 主要資料發現
 
