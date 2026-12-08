@@ -1,0 +1,48 @@
+[data-desk=overview] .workbench-main>.controls {background:#ffffff;border:0;border-radius:24px}
+[data-desk=overview] .workbench-main select {border-radius:22px;background:#ffffff;padding-inline:16px}
+[data-desk=overview] #stats {border:none;gap:10px}
+[data-desk=overview] #stats .stat {background:#f7f8f4;border-radius:21px;padding:16px;display:flex;flex-direction:column;justify-content:space-between}
+[data-desk=overview] #stats .stat:last-child {background:#f8dc80}
+[data-desk=overview] #dashboard>.panel {border-radius:22px;background:#ffffff;border:1px solid #e4dfcf}
+[data-desk=overview] #dashboard>.performance {background:#30312f;color:#fff}
+[data-desk=overview] .performance #benchmark {color:#ecece2}
+[data-desk=overview] #performance {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%, max(185px, 25% - 10px, clamp(160px, 16vw, 256px))),1fr));gap:10px}
+[data-desk=overview] #performance>div {display:grid;grid-template-rows:1fr auto 1fr;justify-items:center;align-items:start;text-align:center;padding:12px;color:#292a27;background:#f5f5f1;border-radius:18px}
+[data-desk=overview] #performance strong {font-size:clamp(40px,4vw,64px);line-height:1.1}
+#performance .recall-card strong {display:grid;place-items:center;aspect-ratio:1;width:min(100%,175px);margin:0;border-radius:50%;background:radial-gradient(closest-side,#f5f5f1 81%,transparent 83%),conic-gradient(#dcaf24 var(--recall),#dfdfd6 0);font-size:36px}
+@media(min-width:1280px){
+ [data-desk=overview] #dashboard:not([hidden]) {grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
+ [data-desk=overview] #dashboard>* {grid-column:1/-1}
+ [data-desk=overview] #dashboard>.performance {grid-column:1}
+ [data-desk=overview] #dashboard>#external-tests {grid-column:2;background:#fff4c9}
+}
+
+
+[data-desk=overview] #performance strong {grid-row:2;align-self:center;margin:0}
+[data-desk=overview] #timeline .controls {
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr);
+  align-items:center;
+  gap:4px 12px;
+}
+#timeline label[for=step] {grid-column:1 / -1}
+#timeline #step, #timeline #count {margin:0}
+#test-case {width:min(92vw,38rem);max-height:85dvh;overflow:hidden;border:1px solid #deddd5;border-radius:18px;padding:0}
+#test-case::backdrop {background:#23262166}
+#test-case[open] {display:flex;flex-direction:column}
+#test-case .test-case-header {position:relative;flex:none;padding:16px 54px 12px 16px;background:#fff;border-bottom:1px solid #deddd5}
+#test-case .test-case-body {min-height:0;overflow:auto;overscroll-behavior:contain;padding:12px 16px 16px}
+#test-case-title {margin:0;font-size:clamp(1.35rem,4vw,1.9rem);line-height:1.25}
+#test-context {margin:6px 0 0}
+#test-case form {position:absolute;inset:3px 3px auto auto;margin:0;padding:0}
+#test-case .case-close {display:grid;place-items:center;width:44px;height:44px;min-height:44px;padding:0;border:0;border-radius:8px;background:transparent;color:#33472a;font-size:1.15rem;line-height:1}
+#test-case .tablewrap {overflow:visible;max-height:none;overscroll-behavior:auto;margin-bottom:16px}
+#test-case table {width:100%;min-width:0;table-layout:fixed}
+#test-case :is(th,td) {white-space:normal;overflow-wrap:anywhere;padding:10px 8px}
+#test-case {overscroll-behavior:contain}
+#test-transactions {white-space:pre-line}
+#performance button {align-self:center}
+.source-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.source-pair>div{border-top:2px solid currentColor;padding-top:.65rem}#outcome-links{display:flex;gap:8px;flex-wrap:wrap}
+
+/* The case title stays fixed. Each table scrolls as a unit inside the dialog. */
+#test-case :is(thead, thead tr, th) {position:static}

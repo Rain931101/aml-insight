@@ -1,0 +1,32 @@
+{
+  "hosting": {
+    "public": ".",
+    "ignore": [
+      "**/.*",
+      "firebase.json",
+      "**/node_modules/**",
+      "**/*.md",
+      "**/*.py",
+      "**/*.test.mjs",
+      "directions-v1.html",
+      "evidence.json",
+      "explore/*.jpg",
+      "folio.jpg",
+      "obsidian.jpg",
+      "precision.jpg",
+      "inference-shap.png",
+      "readability-desktop.png"
+    ],
+    "headers": [
+      {
+        "source": "**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache, must-revalidate"
+          }
+        ]
+      }
+    ]
+  }
+}

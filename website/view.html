@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AML Insight · 金流探索</title>
+  <link rel="stylesheet" href="./explore/site.css">
+  <link rel="stylesheet" href="./explore/home.css?v=recall-chart-fill">
+<link rel="stylesheet" href="./explore/workspace-shell.css?v=motion5"><link rel="stylesheet" href="./explore/view.css?v=mobile1"></head>
+<body class="site-home">
+
+  <main class="desk" id="site-main">
+    <header class="desk-head purpose"><div><h1>這批轉帳，哪些帳戶值得先查？</h1><p>這是洗錢防制研究工具。匯入一批轉帳紀錄，就能看到優先查核的帳戶，再點開查看資金從誰轉給誰。試查後會得到帳戶清單，可逐戶核對評分理由與原始交易。</p><div class="purpose-actions"><a class="work-launch" href="./explore/analyze/?demo=1">用 73 筆模擬轉帳試查</a><a class="home-action" href="./explore/analyze/#transactions">匯入自己的交易 CSV</a><a class="home-action" href="./explore/overview/?case=fn">看模型怎麼漏掉一個帳戶</a></div></div></header>
+    <div class="desk-grid"><div class="desk-center">
+    <section class="tiles" aria-label="研究範圍"><a href="./explore/?ui=workspace4"><span>模擬帳戶</span><strong>20,000</strong></a><a href="./explore/overview/?ui=workspace4#external-tests"><span>跨資料比較與限制</span><strong>04</strong></a><a href="./explore/lab/?ui=workspace4"><span>研究步驟</span><strong>06</strong></a></section>
+    <section class="sheet"><header><div><h2>模型找到多少標記帳戶？</h2><p>GraphSAGE · S2 · seed 0 · 固定門檻 0.70374</p></div></header>
+    <div class="columns" aria-label="原研究測試組召回率"></div></section>
+    <section class="sheet"><h2>交易明細</h2><p>帳戶 #767 · 模擬轉出紀錄節選</p><table><thead><tr><th>時間步</th><th>轉出帳戶</th><th>收款帳戶</th><th>交易</th></tr></thead><tbody><tr><td>20</td><td>#767</td><td>#9890</td><td><a href="./explore/lab/?stage=data&amp;account=767&amp;step=20&amp;ui=workspace4">追查</a></td></tr><tr><td>42</td><td>#767</td><td>#19971</td><td><a href="./explore/lab/?stage=data&amp;account=767&amp;step=42&amp;ui=workspace4">追查</a></td></tr><tr><td>65</td><td>#767</td><td>#14504</td><td><a href="./explore/lab/?stage=data&amp;account=767&amp;step=65&amp;ui=workspace4">追查</a></td></tr></tbody></table></section></div>
+    <aside class="desk-side"><section class="sheet detail" aria-live="polite"><p>原研究保留測試組</p><h2 id="dataset"></h2><div class="ring"><strong id="percent"></strong></div><dl><div><dt>找到的標記帳戶</dt><dd id="found"></dd></div><div><dt>漏掉的標記帳戶</dt><dd id="missed"></dd></div></dl><dl><div><dt>誤報帳戶</dt><dd id="false-positive"></dd></div><div><dt>精確率</dt><dd id="precision"></dd></div></dl><p id="context"></p><div class="test-actions"><a class="home-action" href="./explore/lab/?stage=training&seed=0">查看這次 GraphSAGE 訓練</a><a class="home-action" href="./explore/overview/?ui=workspace4#external-tests">跨資料比較與限制</a></div></section>
+    <section class="start-box account-lookup"><h2>查一個模擬帳戶</h2><p>輸入研究資料中的帳戶編號，查看它的交易紀錄。</p><form action="./explore/lab/"><input aria-label="查詢模擬帳戶編號" name="account" type="number" required min="0" max="19999" placeholder="查詢模擬帳戶編號"><button aria-label="查看帳戶明細">↗</button></form></section></aside></div></main>
+
+  <script type="module" src="./explore/home.js?v=motion5"></script>
+</body>
+</html>

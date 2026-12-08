@@ -1,0 +1,4 @@
+sourceNodeId,targetNodeId,value,time
+10,20,50,1
+20,10,50,2
+20,20,7,3
