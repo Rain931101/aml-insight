@@ -46,10 +46,10 @@ for (const [label, href, symbol, group] of links) {
   nav.append(item);
 }
 const sourceLink = document.createElement('a');
-sourceLink.href = 'https://github.com/Rain931101/aml-insight/tree/fix/website-evaluation-disclosures/website';
+sourceLink.href = 'https://github.com/Rain931101/aml-insight';
 sourceLink.target = '_blank';
 sourceLink.rel = 'noopener noreferrer';
-sourceLink.textContent = 'GitHub 原始碼 ↗';
+sourceLink.textContent = 'GitHub 研究原始碼 ↗';
 nav.append(sourceLink);
 const downloadLink = document.createElement('a');
 downloadLink.href = new URL('website-source.zip', root).href;
