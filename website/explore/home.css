@@ -35,19 +35,9 @@
 .sheet {background:white;border:1px solid #e5e3dc}
 .desk h2 {margin:0;font-size:clamp(20px,1.65vw,29px);letter-spacing:-.04em}
 .desk p {margin:5px 0 16px;color:#63645d}
-.columns {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:12px 0 0}
-.columns button {display:grid;justify-items:center;grid-template-rows:auto 140px auto;gap:7px;border:none;background:none;color:inherit;font:inherit;cursor:pointer;padding:3px}
-.columns button>span:last-child {font-size:14px}
-.column {position:relative;width:min(56%,52px);height:100%;background:#f1f0ea;border-radius:14px;overflow:hidden}
-.column i {position:absolute;bottom:0;inset-inline:0;height:var(--level);background:#30322f}
-.columns [aria-pressed=true] .column i {background:#f1cb45}
-.columns [aria-pressed=true] b {background:#f7df79;border-radius:20px;padding-inline:8px}
 .sheet table {width:100%;font-size:15px;border-collapse:collapse;text-align:left}
 .sheet th,.sheet td {padding:10px 3px;border-bottom:1px solid #edece6}
 .sheet a {color:#343931}
-.ring {display:grid;place-items:center;position:relative;margin:18px auto;width:150px;aspect-ratio:1;border-radius:50%;background:conic-gradient(#aaa5eb var(--portion),#efece2 0)}
-.ring:before {content:'';position:absolute;inset:16px;background:white;border-radius:50%}
-.ring strong {position:relative;font-size:31px}
 .sheet dl div {padding:8px 0;border-bottom:1px solid #eeede8}
 .sheet dd {margin:0;font-weight:700}
 .start-box {background:#292b29;color:white}
@@ -81,20 +71,23 @@
 .site-home :is(.purpose-actions,.test-actions) .home-action:hover{background:#edf4e8;border-color:#8b9c81}
 .site-home :is(.purpose-actions,.test-actions) .home-action:focus-visible{outline:2px solid #41614a;outline-offset:3px}
 
-.site-home .sheet:has(> .columns) {
-  display: flex;
-  flex-direction: column;
-}
-.site-home .columns {
-  flex: 1;
-}
-.site-home .columns button {
-  grid-template-rows: auto minmax(160px, 1fr) auto;
-}
-
-/* One research holdout result; other datasets are contextual comparisons. */
-.columns > div {display:flex;flex-direction:column;align-items:center;gap:12px;min-width:0;flex:1;text-align:center}.columns > div .column {width:min(120px,100%)}
-
-.site-home .columns {grid-template-columns:1fr}.columns > div {display:grid;grid-template-rows:auto 180px auto;justify-items:center}.columns > div .column {width:96px}
-
-.site-home .columns {align-items:center}.site-home .columns > div {align-content:center;grid-template-rows:auto 180px auto;gap:16px}.site-home .columns > div .column {height:180px}
+/* One compact holdout summary; the four comparison datasets stay in model details. */
+.site-home .desk-center>.result-summary {grid-area:2/1/3/-1}
+.result-summary header {display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.desk .result-kicker {margin:0 0 6px;color:#4b5b44;font-size:14px;font-weight:650}
+.desk .result-model {margin:8px 0 0;font-size:14px}
+.summary-link {font-size:14px;font-weight:600;text-underline-offset:4px;padding:12px 0}
+.result-body {display:grid;grid-template-columns:minmax(0,2.1fr) minmax(240px,1fr);gap:28px;margin-top:24px}
+.result-summary .result-metrics {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 24px;margin:0}
+.result-summary .result-metrics>div {display:block;border:0;padding:0;min-width:0}
+.result-metrics dt {font-size:15px;color:#4b5b44}
+.result-summary .result-metrics dd {font-size:clamp(30px,3.4vw,46px);font-weight:600;letter-spacing:-.05em;line-height:1.2;margin:6px 0;font-variant-numeric:tabular-nums}
+.result-metrics small {font-size:16px;letter-spacing:0;font-weight:400}
+.desk .result-metrics p {font-size:13px;margin:0;line-height:1.6}
+.result-context {border-left:1px solid #e5e3dc;padding-left:24px}
+.result-context h3 {font-size:16px;margin:0 0 8px}
+.desk .result-context p {font-size:14px;line-height:1.7;margin:0 0 14px}
+.result-context .test-actions {gap:8px}
+.site-home .result-context .home-action {font-size:13px;padding:8px 12px}
+@media(max-width:1000px){.result-body {grid-template-columns:1fr;gap:24px}.result-context {border-left:0;border-top:1px solid #e5e3dc;padding:20px 0 0}}
+@media(max-width:780px){.site-home .account-lookup {order:1}.result-body {margin-top:20px}.result-summary .result-metrics {gap:20px 16px}.result-summary header {gap:4px}}
