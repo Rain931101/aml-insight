@@ -16,3 +16,4 @@
 .prio-mid{background:#f4db75;color:#262725}
 .prio-low{background:#eceae2;color:#4b5b44}
 .prio-why{display:block;margin-top:2px;color:#4b5b44;font-size:12px}
+#mapping label.manual-confirm{display:flex;align-items:flex-start;gap:.5rem;line-height:1.6;margin:.75rem 0}#mapping .manual-confirm input{width:20px;height:20px;flex:none;margin:.15rem 0 0;accent-color:#628a35}#mapping .mapping-auto{padding:.65rem 0;border-top:1px solid var(--line)}

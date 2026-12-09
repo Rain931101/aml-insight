@@ -60,28 +60,54 @@ function prepareMapping(text){
   const [headers,...rows]=readCsvRows(text);
   if(new Set(headers).size!==headers.length) throw Error('欄位名稱重複，請先替每一欄設定唯一名稱。');
   const fields=[['sourceNodeId','轉出帳戶','付款人'],['targetNodeId','收款帳戶','收款人'],['value','金額','交易金額'],['time','時間步','交易時間步']];
+  const aliases=[
+    ['sourcenodeid','source_node_id','source','sender','from','payer','轉出帳戶','付款人','來源帳戶','來源'],
+    ['targetnodeid','target_node_id','target','receiver','to','payee','收款帳戶','收款人','去向帳戶','目的帳戶'],
+    ['value','amount','transaction_amount','amt','金額','交易金額','交易額'],
+    ['time','step','timestep','time_step','transaction_time_step','時間步','交易時間步'],
+  ];
+  const normalizeHeader=value=>value.trim().toLowerCase().replace(/[\s-]+/g,'_');
   const panel=$('#mapping');panel.replaceChildren();panel.hidden=false;
   const title=document.createElement('h3');title.textContent='配對交易欄位';panel.append(title);
-  const controls=fields.map(([key,label,alias])=>{
+  const hint=document.createElement('p');hint.textContent='下拉選單列的是 CSV 欄名，不是交易資料。欄名吻合時會自動配對；其他欄名才需要手動選。系統也會逐列檢查內容。';panel.append(hint);
+  const selectors=document.createElement('div');selectors.className='mapping-selectors';panel.append(selectors);
+  const controls=fields.map(([key,label])=>{
     const wrapper=document.createElement('label');wrapper.textContent=label;
     const select=document.createElement('select');select.add(new Option('選擇來源欄位',''));
     headers.forEach((name,i)=>select.add(new Option(name,String(i))));
-    const match=headers.findIndex(name=>[key,label,alias].includes(name.trim()));
-    select.value=match<0?'':String(match);wrapper.append(select);panel.append(wrapper);return select;
+    const fieldIndex=fields.findIndex(field=>field[0]===key);
+    const match=headers.findIndex(name=>aliases[fieldIndex].includes(normalizeHeader(name)));
+    select.value=match<0?'':String(match);wrapper.append(select);selectors.append(wrapper);return select;
   });
-  const preview=document.createElement('div');preview.className='tablewrap';panel.append(preview);
+  const preview=document.createElement('div');preview.className='tablewrap';preview.setAttribute('role','status');panel.append(preview);
+  const autoInfo=document.createElement('p');autoInfo.className='mapping-auto';panel.append(autoInfo);
+  const manual=document.createElement('label');manual.className='manual-confirm';
+  const acknowledge=document.createElement('input');acknowledge.type='checkbox';
+  manual.append(acknowledge,document.createTextNode(' 我已確認所選欄位分別代表轉出帳戶 ID、收款帳戶 ID、非負金額與整數時間步。'));
+  panel.append(manual);
   function apply(){
     const indexes=controls.map(c=>c.value);
     txText='';
+    const recognized=indexes.every((i,j)=>i!==''&&aliases[j].includes(normalizeHeader(headers[Number(i)])));
+    selectors.hidden=recognized;autoInfo.hidden=!recognized;manual.hidden=recognized;
+    if(recognized)autoInfo.textContent='已依欄名自動配對：轉出帳戶 ← '+selectedHeader(0)+'；收款帳戶 ← '+selectedHeader(1)+'；金額 ← '+selectedHeader(2)+'；時間步 ← '+selectedHeader(3)+'。';
     if(indexes.includes('')||new Set(indexes).size<4){preview.textContent='請為四個欄位各選一個不同來源。';invalidate();return;}
     const mapped=rows.map(row=>indexes.map(i=>row[i]??''));
     const bad=rows.findIndex(row=>row.length!==headers.length);
     if(bad>=0){invalidate();showError('第 '+(bad+2)+' 列欄位數與標題不符，請檢查逗號與引號後重新匯入。');return;}
+    for(let i=0;i<mapped.length;i++){
+      const [from,to,amount,time]=mapped[i],fromId=Number(from),toId=Number(to),amountValue=Number(amount),timeValue=Number(time),row=i+2;
+      if(!from.trim()||!to.trim()||!Number.isInteger(fromId)||fromId<0||fromId>2147483647||!Number.isInteger(toId)||toId<0||toId>2147483647){preview.textContent=`第 ${row} 列的帳戶欄位不是有效的非負整數 ID。請選帳戶編號欄，不要選網址、名稱或描述。`;invalidate();return;}
+      if(!amount.trim()||!Number.isFinite(amountValue)||amountValue<0){preview.textContent=`第 ${row} 列的金額不是非負數值。`;invalidate();return;}
+      if(!time.trim()||!Number.isInteger(timeValue)||timeValue<0||timeValue>2147483647){preview.textContent=`第 ${row} 列的時間不是有效的非負整數時間步。日期、歌曲時長和文字都不能當作時間步。`;invalidate();return;}
+    }
+    if(!recognized&&!acknowledge.checked){preview.textContent='欄名不符合常見交易欄位名稱。請先確認欄位意義，再勾選下方確認；系統也會檢查資料值。';invalidate();return;}
     const quote=v=>'"'+v.replaceAll('"','""')+'"';
     txText=[fields.map(f=>f[0]).join(','),...mapped.map(row=>row.map(quote).join(','))].join('\n');
     preview.innerHTML='<table><caption>前五列預覽</caption><thead><tr>'+fields.map(f=>'<th>'+f[1]+'</th>').join('')+'</tr></thead><tbody>'+mapped.slice(0,5).map(row=>'<tr>'+row.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';invalidate();
   }
-  controls.forEach(c=>c.onchange=apply);apply();
+  function selectedHeader(index){return headers[Number(controls[index].value)]||'';}
+  controls.forEach(c=>c.onchange=()=>{acknowledge.checked=false;apply();});acknowledge.onchange=apply;apply();
 }
 let lastAudit;
 function fitMessage() {
