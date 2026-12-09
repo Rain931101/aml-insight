@@ -105,3 +105,28 @@
 .desk .chart-settings p {font-size:13px;margin:8px 0 12px}
 .chart-settings summary:focus-visible {outline:2px solid #7354a4;outline-offset:3px}
 @media(max-width:500px){.outcome-chart figcaption {font-size:14px;align-items:flex-start}.outcome-chart figcaption strong {font-size:18px}.stacked-track {height:32px}.result-charts {gap:24px}}
+
+/* 2026-12-09 home: research questions, E1 headline, slide cases */
+.research-questions {list-style:none;margin:14px 0 6px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:68em}
+.research-questions li {background:#fff;border:1px solid #deddd5;border-radius:14px;padding:12px 14px;line-height:1.55;font-size:15px;color:#4b5b44}
+.research-questions b {display:block;color:#262725;font-size:16px;margin-bottom:2px}
+.purpose .data-note {font-size:14px;color:#4b5b44;margin:8px 0 14px}
+.e1-tiles .tiles-caption {grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:2px 4px}
+.e1-tiles .tiles-caption h2 {margin:0;font-size:clamp(18px,1.6vw,22px)}
+.e1-tiles .tiles-caption p {flex-basis:100%;margin:0;color:#4b5b44;font-size:14px;line-height:1.55}
+.e1-tiles small {display:block;font-size:13px;color:#4b5b44;font-variant-numeric:tabular-nums}
+.e1-tiles strong {font-variant-numeric:tabular-nums}
+.case-box {background:#fff;border:1px solid #deddd5;border-radius:20px;padding:clamp(14px,1.7vw,24px)}
+.case-box h2 {margin:10px 0 4px}
+.case-box p {margin:0 0 10px;color:#4b5b44;font-size:14px;line-height:1.55}
+.case-box ul {list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.case-box a {display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:4px 10px;min-height:44px;padding:8px 12px;border-radius:12px;background:#f5f4ee;color:#262725;text-decoration:none}
+.case-box a:hover {background:#f4db75}
+.case-box a:focus-visible {outline:3px solid #7354a4;outline-offset:2px}
+.case-box strong {font-variant-numeric:tabular-nums}
+.case-label {justify-self:start;font-size:12px;font-weight:650;color:#9a3412;background:#fdecd8;border-radius:999px;padding:2px 8px}
+.case-label.case-neg {color:#3f4a39;background:#e4e8dc}
+.case-note {font-size:14px;color:#4b5b44}
+.result-kicker .version-badge {margin-right:6px}
+@media(min-width:781px){.case-box {grid-area:2/2;align-self:start}}
+@media(max-width:780px){.research-questions {grid-template-columns:1fr}.case-box {order:0;width:100%}.case-box a {grid-template-columns:auto auto;}.case-note {grid-column:1/-1}}
