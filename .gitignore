@@ -37,3 +37,7 @@ configs/generated-member-b/
 
 # Rebuild synthetic verification artifacts with scripts/smoke_b.sh
 reports/member_b/smoke/
+
+# Firebase site build artifacts
+website/.firebase/
+website/website-source.zip

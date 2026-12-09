@@ -1,0 +1,124 @@
+/* Shared reading scale: normal desktop, presentation display, and touch screens. */
+html{font-size:16px}
+body{line-height:1.7}
+button,input,select,textarea{line-height:1.5}
+button,a,input,select,textarea{scroll-margin-block:24px}
+button,select,input:not([type=range]){min-height:48px}
+p{line-height:1.85}
+.wrap{max-width:1680px}
+.nav{height:auto;min-height:104px;flex-wrap:wrap;padding-block:18px}
+.navlinks{gap:24px;flex-wrap:wrap}
+.hero .description{max-width:510px}
+.herofoot,.casefooter,.statcaption,.explorebanner{flex-wrap:wrap}
+.herofoot{gap:10px}
+.playground,.playground canvas{height:510px;min-height:510px}
+.playhead{flex-wrap:wrap;gap:8px}
+.playbottom small{max-width:240px}
+.tile{padding:28px}
+.tilehead{align-items:start;flex-wrap:wrap}
+.cardcase{min-height:680px}
+.caselist{max-height:510px}
+.caseitem span{white-space:normal}
+.casefooter{gap:10px;line-height:1.7}
+.minibars{height:140px;margin-top:28px}
+.minibar{gap:9px}
+.cardtime,.cardexperiment,.cardsaved,.cardexternal{min-height:350px}
+.timecontrols{gap:12px}
+.timecontrols span{flex:1}
+.stackicon small{display:block;margin:4px 0 12px}
+.externalscore{flex-wrap:wrap}
+.moresection{gap:48px}
+.explainrow{grid-template-columns:82px minmax(0,1fr);gap:18px}
+.footer{line-height:1.9}
+dialog{width:min(1320px,calc(100% - 36px))}
+.messagebody{max-width:1050px}
+.graphside canvas{height:480px}
+.txhead,.savedrow{flex-wrap:wrap}
+.messagestats{flex-wrap:wrap;gap:24px}
+.graphnote,.detailnote,.sourcesline,.notehint,.stat small{color:#596b4b}
+.labbody{max-width:1920px;grid-template-columns:270px minmax(0,1fr)}
+.labintro{gap:24px}
+.brand span{letter-spacing:.06em}
+.contextbar{flex-wrap:wrap;gap:20px}
+.contextbar input{width:120px}
+.contextlinks{flex-wrap:wrap}
+.stagebutton{padding:16px 12px;min-height:88px;gap:12px}
+.stagebutton small{line-height:1.65}
+.railfoot p{line-height:1.9}
+.panel{padding:26px}
+.stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+.stat{min-width:0}
+.stat strong{overflow-wrap:anywhere}
+.stat span,.stat small{line-height:1.7}
+.panelhead,.stageheading{flex-wrap:wrap}
+.controls select{max-width:100%}
+.featurebutton{overflow-wrap:anywhere;line-height:1.6}
+.pipeline{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pipe{padding:18px}
+.chart canvas{height:320px}
+.chart-readout{line-height:1.8;min-height:50px}
+.tablewrap{max-height:460px}
+th,td{padding:15px 12px}
+.shaprow{grid-template-columns:minmax(130px,1.25fr) minmax(90px,1fr) 80px;gap:12px}
+.sourcefiles{line-height:2}
+.flowlink{flex-wrap:wrap}
+@media(min-width:1600px){html{font-size:18px}.labbody{grid-template-columns:300px minmax(0,1fr)}.chart canvas{height:370px}.playground,.playground canvas{height:560px;min-height:560px}}
+@media(min-width:2200px){html{font-size:20px}.wrap{max-width:1920px}.labbody{max-width:2160px;grid-template-columns:330px minmax(0,1fr)}}
+@media(max-width:1200px){.navlinks{gap:16px}.navright .micro{display:none}.labbody{grid-template-columns:235px minmax(0,1fr)}.twocol{grid-template-columns:1fr}.introstate{display:none}.hero{gap:28px}.board{grid-template-columns:1fr 1fr}.cardexternal{grid-column:1/-1}.brand span{display:none}}
+@media(max-width:700px){
+ html{font-size:15px}
+ body{font-size:1.125rem}
+ .nav{min-height:82px;padding-block:12px;flex-wrap:nowrap}
+ .navlinks{display:none}
+ .herofoot{line-height:1.8}
+ .hero .description{max-width:none}
+ .boardhead{flex-wrap:wrap}
+ .boardhead p{max-width:none}
+ .tracker{flex-direction:row;align-items:center;white-space:normal}
+ .board{grid-template-columns:minmax(0,1fr)}
+ .tile,.cardtime,.cardsaved{padding:23px;grid-column:1/-1;min-height:0}
+ .cardcase{min-height:0}
+ .caselist{grid-template-columns:1fr;max-height:430px}
+ .caseitem{padding:16px}
+ .caseitem span{white-space:normal}
+ .cardtime,.cardsaved,.cardexternal{padding-bottom:28px}
+ .cardsaved .stackicon{margin:20px 0}
+ .playground,.playground canvas{height:400px;min-height:400px}
+ .playhead{font-size:.875rem}
+ .playhead b{font-size:.875rem}
+ .playhead>span{display:none}
+ .floatlabel{font-size:.875rem;padding:10px}
+ .floatlabel.first{top:80px;left:12px}
+ .floatlabel.second{bottom:105px;right:12px}
+ .playbottom small{max-width:210px}
+ .explainrow{grid-template-columns:76px minmax(0,1fr);gap:12px}
+ .labbody{display:block}
+ .rail{padding:14px 18px}
+ .stagebutton{min-width:155px;min-height:78px;padding:12px}
+ .stagebutton small{font-size:.875rem}
+ .contextbar{gap:16px}
+ .contextbar input{width:110px}
+ .contextlinks{gap:10px}
+ .contextlinks .outline,.contextlinks .primary{white-space:normal;min-height:48px}
+ .panel{padding:18px}
+ .stats{grid-template-columns:1fr}
+ .stat,.stat+.stat{padding:14px 0;border-left:0}
+ .stat+.stat{border-top:1px solid var(--line)}
+ .stat strong{font-size:2rem}
+ .featurelist{grid-template-columns:1fr}
+ .pipeline{grid-template-columns:1fr 1fr}
+ .pipe{padding:13px}
+ .controls{align-items:start}
+ .controls label{max-width:100%}
+ .controls select{display:block;margin:7px 0 0;max-width:100%;width:100%}
+ .chart canvas{height:280px}
+ .splitstrip{height:auto;min-height:65px}
+ .splitstrip div{white-space:normal;text-align:center;padding:10px 4px}
+ .shaprow{grid-template-columns:105px minmax(40px,1fr) 62px;gap:6px}
+ .epochdisplay{flex-wrap:wrap}
+ .stagefooter{flex-wrap:wrap}
+ dialog header h2{font-size:1.5rem}
+ .dialoghead h2{font-size:1.5rem}
+ .graphside canvas{height:340px}
+ .toast{white-space:normal;text-align:center}
+}

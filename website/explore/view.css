@@ -1,0 +1,87 @@
+html,body,body.site-home,body[data-desk] {background:transparent;margin:0}
+body[data-desk=lab] .labbody {height:auto;min-height:0}
+@media(min-width:1000px){
+ body[data-desk=lab] .labbody:has(#stage-content){display:grid;grid-template-columns:205px minmax(0,1fr);align-items:stretch;height:auto}
+ body[data-desk=lab] .labbody>.rail {grid-area:1/1;display:flex;flex-direction:column}
+ body[data-desk=lab] .rail #stages {display:grid;grid-template-columns:1fr;flex:1}
+ body[data-desk=lab] .labbody>#lab-main {grid-area:1/2}
+}
+
+@media (max-width: 760px) {
+  /* Align peer metrics while letting narrative panels grow with their content. */
+  .desk .tiles a {
+    display:grid;
+    grid-template-rows:1fr auto;
+    align-items:center;
+    gap:8px;
+    min-width:0;
+    text-align:center;
+  }
+  .desk .tiles strong {font-size:clamp(20px,6vw,30px);line-height:1.15}
+  .desk .columns button {align-items:start;min-width:0}
+  .desk .purpose-actions > a {display:grid;place-items:center;min-height:44px}
+
+  body[data-desk] .stats,
+  body[data-desk=overview] #dashboard > #stats {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    grid-auto-rows:1fr;
+    gap:8px;
+  }
+  body[data-desk] .stats > .stat {
+    min-width:0;
+    display:grid;
+    align-content:center;
+    gap:6px;
+    padding:12px;
+    text-align:center;
+    overflow-wrap:anywhere;
+  }
+  body[data-desk] .stats > .stat:last-child:nth-child(odd) {grid-column:1/-1}
+  body[data-desk] .stat strong {font-size:clamp(22px,6vw,34px);line-height:1.15}
+  body[data-desk=overview] #performance {grid-auto-rows:1fr}
+  body[data-desk=overview] .workbench-main > .controls {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));
+    align-items:end;
+  }
+  body[data-desk=overview] .workbench-main > .controls select {
+    box-sizing:border-box;width:100%;min-height:44px;margin:0;
+  }
+  body[data-desk=analyze] .steps span {display:grid;place-items:center;text-align:center;padding:8px;min-height:44px}
+  body[data-desk=lab] .rail #stages {
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:6px;
+  }
+  body[data-desk=lab] #stages .stagebutton {min-width:0;width:100%;min-height:44px;padding:8px;align-items:center}
+  body[data-desk=network] .board {display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+  body[data-desk=network] .board > .tile {grid-area:auto;width:100%;box-sizing:border-box;min-width:0;margin:0}
+}
+
+@media (min-width:390px) and (max-width:760px) {
+  body[data-desk=overview] #performance {grid-template-columns:repeat(2,minmax(0,1fr))}
+  body[data-desk=overview] #performance > div {padding:10px 4px}
+  body[data-desk=overview] #performance .recall-card strong {width:min(100%,150px);letter-spacing:-.04em}
+}
+
+/* Share title, subtitle and plot tracks across the two training panels. */
+.twocol:has(#loss-chart) > .panel {
+  display:grid;
+  grid-row:span 3;
+  grid-template-rows:subgrid;
+  row-gap:8px;
+  min-width:0;
+}
+.twocol:has(#loss-chart) .panelhead {display:contents}
+.twocol:has(#loss-chart) .panelhead > :is(h3,small) {margin:0;align-self:start}
+
+/* Distribute left-rail space without imposing a height on the research content. */
+@media (min-width:761px) {
+  body[data-desk=lab] .labbody > .rail {
+    align-self: stretch;
+    min-width: 0;
+  }
+  body[data-desk=lab] .rail #stages {
+    flex: 1;
+    grid-auto-rows: minmax(min-content, 1fr);
+  }
+}
