@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="./explore/site.css">
   <link rel="stylesheet" href="./explore/workspace-shell.css?v=motion5">
   <link rel="stylesheet" href="./explore/view.css?v=mobile1">
-  <link rel="stylesheet" href="./explore/home-tool.css?v=tool-home1">
+  <link rel="stylesheet" href="./explore/home-tool.css?v=flow1">
 </head>
 <body class="site-home">
   <main class="tool-home" id="site-main">
@@ -24,7 +24,7 @@
         <a class="entry" href="./explore/analyze/#transactions">
           <span class="entry-kicker">已有資料</span>
           <strong>上傳交易 CSV →</strong>
-          <span class="entry-text">匯入自己的轉帳紀錄，產生查核清單。格式見下方。</span>
+          <span class="entry-text">選好檔案就會自動檢查並產生查核清單。格式見下方。</span>
         </a>
       </div>
     </header>
@@ -34,7 +34,7 @@
         <h2 id="steps-title">怎麼用</h2>
         <ol>
           <li><b>上傳轉帳紀錄</b><span>一列一筆轉帳：誰轉給誰、金額、時間。</span></li>
-          <li><b>看查核清單</b><span>帳戶依模型分數排序，並標示 GraphSAGE（往來網絡模型）與 XGBoost（交易行為模型）是否提示。</span></li>
+          <li><b>看查核清單</b><span>帳戶分成高、中、低三級查核優先度：GraphSAGE（往來網絡模型）與 XGBoost（交易行為模型）都提示為高，只有一個提示為中。</span></li>
           <li><b>打開帳戶查原因</b><span>看分數主要來自哪些特徵、它和哪些帳戶有往來，寫下查核紀錄並匯出報告。</span></li>
         </ol>
       </section>
