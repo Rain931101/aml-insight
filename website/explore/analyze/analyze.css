@@ -9,3 +9,10 @@
 .split-test{background:#f4db75;color:#262725;font-weight:600}
 .split-validation,.split-train{background:#eceae2;color:#4b5b44}
 .label-pos{color:#9a3412}
+
+/* 2026-12-09 查核優先度 */
+.prio{display:inline-block;min-width:2.2em;padding:2px 10px;border-radius:999px;font-weight:700;text-align:center}
+.prio-high{background:#9a3412;color:#fff}
+.prio-mid{background:#f4db75;color:#262725}
+.prio-low{background:#eceae2;color:#4b5b44}
+.prio-why{display:block;margin-top:2px;color:#4b5b44;font-size:12px}
