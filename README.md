@@ -180,3 +180,8 @@ SHAP方向性／背景敏感性、8案例×3種子的GNNExplainer、重複事件
 [執行與重現說明](research/2026-11-23/README.md) ·
 [文獻對照](research/2026-11-23/literature_review.md)。
 真人驗證依使用者要求略過；新版網站尚未部署，研究成果與網站改版由獨立分支提供審查。
+
+
+## 網站原始碼與組員協作
+
+正式網站的完整靜態原始碼位於 [`website/`](website/)。組員的預覽指令、頁面檔案位置與修改流程請看 [`website/README.md`](website/README.md#組員修改網站)。
