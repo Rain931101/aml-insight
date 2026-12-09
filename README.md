@@ -3,7 +3,8 @@
 **結合圖神經網路與可解釋人工智慧之異常金流偵測與潛在洗錢網絡分析系統**
 *An Explainable Graph Neural Network System for Suspicious Transaction Detection and Potential Money Laundering Network Analysis*
 
-🔗 **線上平台**：<https://aml-insight-apphome-1chuw9.streamlit.app/>（Streamlit Community Cloud；閒置 12 小時會休眠，開啟時按喚醒後等約 1 分鐘）
+🔗 **線上平台**：<https://aml-insight-research-2026.web.app/>（Firebase Hosting；可上傳交易 CSV，模型在瀏覽器內執行，資料不會上傳伺服器）
+🔗 **研究工作台（備用）**：<https://aml-insight-apphome-1chuw9.streamlit.app/>（Streamlit Community Cloud；只讀封存結果，閒置 12 小時會休眠）
 
 > ⚠️ 研究用途。資料為 IBM AMLSim 合成資料；模型分數只代表模型在特定資料與設定下的預測，**不是犯罪證據**，也不代表在真實銀行環境中的效能。
 
@@ -21,7 +22,7 @@
 - [x] Week 2：特徵工程、Rule-based、XGBoost、評估流程
 - [x] Week 3：圖建構、GraphSAGE
 - [x] Week 4–5：模型比較（E1 五 seeds 正式結果）、SHAP、GNNExplainer、消融
-- [x] Week 6–7：Streamlit 研究工作台（已部署雲端）、時間轉移與穩定性分析、系統整合
+- [x] Week 6–7：Firebase 線上平台與 Streamlit 研究工作台（皆已部署）、時間轉移與穩定性分析、系統整合
 - [x] Week 8 文件：資料與方法（[`docs/methods_data_and_graph.md`](docs/methods_data_and_graph.md)）、研究補強報告（[`reports/research_extension_2026-11-23/research_report.md`](reports/research_extension_2026-11-23/research_report.md)）、系統設計（[`docs/system_design.md`](docs/system_design.md)）、Demo 腳本（[`docs/demo_script.md`](docs/demo_script.md)）
 - [ ] Week 8 收尾：論文整合、簡報、Demo 彩排
 
@@ -81,7 +82,15 @@ uv run python scripts/09_train_graphsage.py --setting S2 --seed 0   # 只跑一�
 - 超參數與 epoch 只依 validation AP 選擇。test 帳戶只輸出分數，test 指標由 B 的 `finalize` 計算一次。
 - 輸出在 `data/processed/C/E1-<S>-seed<k>/`（`validation.csv`、`test.csv`、`metadata.json`），可直接填入 B config 的 `graphsage:` 區塊。
 
-## 平台雲端部署（Streamlit Community Cloud）
+## 線上平台（Firebase Hosting）
+
+- 網址：<https://aml-insight-research-2026.web.app/>；Demo 與期末報告以此網站為準。
+- 功能：分析交易資料（上傳 CSV 或載入 73 筆示範轉帳，瀏覽器內推論並排序）、查交易往來、模型表現與誤判案例（封存 E1）、研究過程。
+- 網站上有兩個 GraphSAGE 版本：「模型表現」頁為 E1 定稿模型（門檻 0.69710）；首頁與「分析交易資料」為 2026-11-23 補強版（門檻 0.70374）。
+- 網站原始碼目前未放入本 repo（網站側欄提供下載）；網站上的三段時間切分與跨資料比較結果，本 repo 也尚無封存紀錄。
+- Demo 操作與備援截圖：[`docs/demo_script.md`](docs/demo_script.md)、[`docs/demo_backup_firebase/`](docs/demo_backup_firebase/)。
+
+## 研究工作台雲端部署（Streamlit Community Cloud，備用）
 
 - 網址：<https://aml-insight-apphome-1chuw9.streamlit.app/>；push 到 `main` 後會自動重新部署。
 - 入口檔：`app/Home.py`；雲端依賴：`app/requirements.txt`（只裝平台需要的輕量套件，不裝 torch/XGBoost）。
@@ -93,7 +102,7 @@ uv run python scripts/09_train_graphsage.py --setting S2 --seed 0   # 只跑一�
 
 ```
 aml-insight/
-├── app/                    # Streamlit 平台（Home.py + pages/）
+├── app/                    # Streamlit 研究工作台（備用；線上平台為 Firebase）
 ├── configs/                # 實驗設定檔（YAML）
 ├── data/
 │   ├── raw/                # 原始資料（不進 git，由腳本重建）
