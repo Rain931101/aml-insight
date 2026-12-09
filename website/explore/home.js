@@ -6,4 +6,5 @@ document.querySelector('#found').textContent = found.toLocaleString();
 document.querySelector('#missed').textContent = (total - found).toLocaleString();
 document.querySelector('#false-positive').textContent = falsePositive;
 document.querySelector('#precision').textContent = (100 * found / (found + falsePositive)).toFixed(1) + '%';
-document.querySelector('#context').textContent = '同一 AMLSim 合成資料集內保留的 4,000 個測試帳戶，其中 361 個有標記；不是獨立外部驗證，也不代表真實銀行效能。';
+document.querySelector('#recall-chart').style.setProperty('--share', percent + '%');
+document.querySelector('#precision-chart').style.setProperty('--share', (100 * found / (found + falsePositive)) + '%');

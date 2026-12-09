@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AML Insight · 金流探索</title>
   <link rel="stylesheet" href="./explore/site.css">
-  <link rel="stylesheet" href="./explore/home.css?v=result-summary2">
+  <link rel="stylesheet" href="./explore/home.css?v=result-charts3">
 <link rel="stylesheet" href="./explore/workspace-shell.css?v=motion5"><link rel="stylesheet" href="./explore/view.css?v=mobile1"></head>
 <body class="site-home">
 
@@ -13,13 +13,16 @@
     <header class="desk-head purpose"><div><h1>這批轉帳，哪些帳戶值得先查？</h1><p>這是洗錢防制研究工具。匯入一批轉帳紀錄，就能看到優先查核的帳戶，再點開查看資金從誰轉給誰。試查後會得到帳戶清單，可逐戶核對評分理由與原始交易。</p><div class="purpose-actions"><a class="work-launch" href="./explore/analyze/?demo=1">用 73 筆模擬轉帳試查</a><a class="home-action" href="./explore/analyze/#transactions">匯入自己的交易 CSV</a><a class="home-action" href="./explore/overview/?case=fn">看模型怎麼漏掉一個帳戶</a></div></div></header>
     <div class="desk-grid"><div class="desk-center">
     <section class="tiles" aria-label="研究範圍"><a href="./explore/?ui=workspace4"><span>模擬帳戶</span><strong>20,000</strong></a><a href="./explore/overview/?ui=workspace4#external-tests"><span>跨資料比較與限制</span><strong>04</strong></a><a href="./explore/lab/?ui=workspace4"><span>研究步驟</span><strong>06</strong></a></section>
-    <section class="sheet result-summary" aria-labelledby="result-title"><header><div><p class="result-kicker">原研究保留測試組</p><h2 id="result-title">模型找到多少標記帳戶？</h2><p class="result-model">GraphSAGE · S2 · seed 0 · 固定門檻 0.70374</p></div><a class="summary-link" href="./explore/overview/">查看模型表現 ↗</a></header>
-    <div class="result-body"><dl class="result-metrics"><div><dt>召回率</dt><dd id="percent">75.6%</dd><p>361 個標記帳戶中找到 273 個</p></div><div><dt>精確率</dt><dd id="precision">85.3%</dd><p>320 個提示中有 273 個標記帳戶</p></div><div><dt>找到的標記帳戶</dt><dd><span id="found">273</span><small> 個</small></dd><p>另有 <span id="missed">88</span> 個標記帳戶漏掉</p></div><div><dt>誤報帳戶</dt><dd><span id="false-positive">47</span><small> 個</small></dd><p>未標記卻被模型提示的帳戶</p></div></dl>
-    <div class="result-context"><h3>這份結果代表什麼？</h3><p id="context">同一 AMLSim 合成資料集內保留的 4,000 個測試帳戶，其中 361 個有標記；不是獨立外部驗證，也不代表真實銀行效能。</p><div class="test-actions"><a class="home-action" href="./explore/lab/?stage=training&amp;seed=0">查看訓練紀錄</a><a class="home-action" href="./explore/overview/#external-tests">跨資料比較與限制</a></div></div></div></section>
+    <section class="sheet result-summary" aria-labelledby="result-title"><header><div><p class="result-kicker">原研究保留測試組</p><h2 id="result-title">模型找到多少標記帳戶？</h2><p class="result-model">GraphSAGE · 原研究測試結果</p></div><a class="summary-link" href="./explore/overview/">查看模型表現 ↗</a></header>
+    <div class="result-body"><div class="result-charts">
+    <figure class="outcome-chart"><figcaption><span>有標記的帳戶，找到多少？<small>召回率 · 全部標記帳戶為 100%</small></span><strong id="percent">75.6%</strong></figcaption><div class="stacked-track" id="recall-chart" role="img" aria-label="361 個標記帳戶中，找到 273 個、漏掉 88 個。召回率 75.6%。" style="--share:75.6232686981%"><span class="segment-found"></span><span class="segment-missed"></span></div><ul class="chart-legend"><li><i class="key-found" aria-hidden="true"></i>找到 <span id="found">273</span> 個</li><li><i class="key-missed" aria-hidden="true"></i>漏掉 <span id="missed">88</span> 個</li></ul></figure>
+    <figure class="outcome-chart"><figcaption><span>模型提示的帳戶，多少有標記？<small>精確率 · 全部提示帳戶為 100%</small></span><strong id="precision">85.3%</strong></figcaption><div class="stacked-track" id="precision-chart" role="img" aria-label="320 個模型提示帳戶中，273 個有標記、47 個為誤報。精確率 85.3%。" style="--share:85.3125%"><span class="segment-found"></span><span class="segment-false"></span></div><ul class="chart-legend"><li><i class="key-found" aria-hidden="true"></i>有標記 273 個</li><li><i class="key-false" aria-hidden="true"></i>誤報 <span id="false-positive">47</span> 個</li></ul></figure>
+    </div>
+    <div class="result-context"><h3>這份結果代表什麼？</h3><p id="context">以同一 AMLSim 合成資料集內保留的帳戶測試；不是獨立外部驗證，也不代表真實銀行效能。</p><details class="chart-settings"><summary>模型與樣本設定</summary><p>GraphSAGE · S2 · seed 0<br>固定門檻 0.70374<br>4,000 個測試帳戶，361 個有標記。兩條圖的分母不同，綠色區段都代表找到的同一批 273 個標記帳戶。</p></details><div class="test-actions"><a class="home-action" href="./explore/lab/?stage=training&amp;seed=0">查看訓練紀錄</a><a class="home-action" href="./explore/overview/#external-tests">跨資料比較與限制</a></div></div></div></section>
     <section class="sheet"><h2>交易明細</h2><p>帳戶 #767 · 模擬轉出紀錄節選</p><table><thead><tr><th>時間步</th><th>轉出帳戶</th><th>收款帳戶</th><th>交易</th></tr></thead><tbody><tr><td>20</td><td>#767</td><td>#9890</td><td><a href="./explore/lab/?stage=data&amp;account=767&amp;step=20&amp;ui=workspace4">追查</a></td></tr><tr><td>42</td><td>#767</td><td>#19971</td><td><a href="./explore/lab/?stage=data&amp;account=767&amp;step=42&amp;ui=workspace4">追查</a></td></tr><tr><td>65</td><td>#767</td><td>#14504</td><td><a href="./explore/lab/?stage=data&amp;account=767&amp;step=65&amp;ui=workspace4">追查</a></td></tr></tbody></table></section></div>
     <aside class="desk-side">
     <section class="start-box account-lookup"><h2>查一個模擬帳戶</h2><p>輸入研究資料中的帳戶編號，查看它的交易紀錄。</p><form action="./explore/lab/"><input aria-label="查詢模擬帳戶編號" name="account" type="number" required min="0" max="19999" placeholder="查詢模擬帳戶編號"><button aria-label="查看帳戶明細">↗</button></form></section></aside></div></main>
 
-  <script type="module" src="./explore/home.js?v=result-summary2"></script>
+  <script type="module" src="./explore/home.js?v=result-charts3"></script>
 </body>
 </html>
