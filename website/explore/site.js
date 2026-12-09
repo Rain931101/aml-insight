@@ -178,7 +178,8 @@ function follow(event) {
   if (showView(anchor.href)) event.preventDefault();
 }
 document.addEventListener('click', follow);
-const initial = history.state?.workView || location.href;
+// A fresh visit or reload always starts from the URL (the root shows 工作總覽), not the last page viewed.
+const initial = location.href;
 history.replaceState({workView:initial}, '', root.href);
 showView(initial, false);
 window.addEventListener('popstate', event => showView(event.state?.workView || location.href, false));
