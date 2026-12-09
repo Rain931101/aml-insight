@@ -4,6 +4,7 @@ import {timeline} from '../lab/calculations.mjs';
 const $ = selector => document.querySelector(selector);
 const format = value => value.toLocaleString('zh-TW');
 const columns = {graphsage:[2,3], xgboost:[4,5], rule_based:[6,7]};
+const modelName = {graphsage:'GraphSAGE', xgboost:'XGBoost', rule_based:'規則式'};
 const mode = new URLSearchParams(location.search).get('mode');
 const performanceOnly = !['errors', 'notes'].includes(mode);
 if (performanceOnly) document.querySelector('h1 + p').textContent = '比較固定門檻下的模型表現、查核量與跨資料測試結果。';
@@ -45,7 +46,7 @@ const table = (headers, values) => {
 function populate() {
   const [setting,seed,model] = selection();
   current = evaluation[setting][seed];
-  const labels = {rule_based:'人工規則',xgboost:'XGBoost',graphsage:'GraphSAGE'};
+  const labels = modelName;
   $('#comparison').replaceChildren(table(['模型','排序表現 AP','前100名命中率','前100名找回比例','F1'], Object.entries(labels).map(([key,name])=>{
     const m=current.metrics[key],k=m.top_k['100'];
     return [name,m.pr_auc.toFixed(4),(100*k.precision).toFixed(1)+'%',(100*k.recall).toFixed(1)+'%',m.f1.toFixed(4)];
@@ -55,16 +56,16 @@ function populate() {
   bins = timeline(edges);
   const positives = current.rows.filter(row => row[1] === 1).length;
   const alerts = current.rows.filter(row => row[columns[model][1]] === 1).length;
-  $('#stats').innerHTML = [['test 帳戶',current.rows.length],['標籤 1／標籤 0',format(positives)+' / '+format(current.rows.length-positives)],['相關交易',edges.length],['超過固定門檻',alerts]].map(([label,value]) => `<div class="stat"><span>${label}</span><strong>${typeof value === 'number' ? format(value) : value}</strong></div>`).join('');
+  $('#stats').innerHTML = [['test 帳戶',current.rows.length],['有標記／未標記',format(positives)+' / '+format(current.rows.length-positives)],['相關交易',edges.length],['超過固定門檻',alerts]].map(([label,value]) => `<div class="stat"><span>${label}</span><strong>${typeof value === 'number' ? format(value) : value}</strong></div>`).join('');
   $('#status').textContent = `2026-11-16 封存 E1 ${setting} · Seed ${seed} · 門檻 ${current.metrics[model].threshold.toFixed(5)} · Test 帳戶標籤`;
   const [[tn, fp], [fn, tp]] = current.metrics[model].confusion_matrix;
   $('#plain-summary').textContent=format(tp+fn)+' 個有標記帳戶中，找到 '+format(tp)+' 個、漏掉 '+format(fn)+' 個，另有 '+format(fp)+' 個誤報。資料來源為所選封存測試集。';
   const pct = n => (100*n).toFixed(2)+'%';
   const performance = [
     ['整體正確率', pct((tp+tn)/current.rows.length)],
-    ['找到已標記異常的比例', pct(tp/(tp+fn))],
-    ['多提示的帳戶', format(fp)],
-    ['漏掉的異常帳戶', format(fn)],
+    ['找到標記帳戶的比例（召回率）', pct(tp/(tp+fn))],
+    ['誤報帳戶', format(fp)],
+    ['漏掉的標記帳戶', format(fn)],
   ];
   $('#performance').innerHTML = performance.map(([label,value]) =>
     `<div><span>${label}</span><strong>${value}</strong></div>`).join('');
@@ -80,7 +81,7 @@ function populate() {
   const recallCard = $('#performance').children[1];
   recallCard.classList.add('recall-card');
   recallCard.style.setProperty('--recall', (100 * recall) + '%');
-  $('#benchmark').textContent = `如果一律判成正常，整體正確率也有 ${pct(1-positives/current.rows.length)}，但會漏掉所有 ${format(positives)} 個標記異常的帳戶。`;
+  $('#benchmark').textContent = `如果一律判成正常，整體正確率也有 ${pct(1-positives/current.rows.length)}，但會漏掉所有 ${format(positives)} 個標記帳戶。`;
   const sorted=[...current.rows].sort((a,b)=>b[columns[model][0]]-a[columns[model][0]]||a[0]-b[0]);
   function updateBudget(){
     state.budgetRows=sorted.slice(0,Number($('#budget').value));
@@ -99,13 +100,13 @@ function populate() {
   const inspect=document.createElement('button');inspect.className='outline';inspect.textContent='查看這次訓練與選參紀錄';source.append(inspect);
   inspect.id='inspect-run';inspect.onclick=async()=>{const area=$('#run-detail');area.textContent='讀取中…';
     try{const response=await fetch('./run-records.json');if(!response.ok)throw Error();const run=(await response.json())[setting+'-'+seed];if(selection().join()!==[setting,seed,model].join())return;
-    area.textContent=run.source+' · '+model+' · '+(model==='xgboost'?'依驗證集 AP 選取，採用 '+run.selection.best_params.n_estimators+' 棵樹。':model==='rule_based'?'依人工規則產生排序。':'依驗證表現從 '+run.graphsage.training_config.epochs+' 輪選取第 '+run.graphsage.training_config.selected_epoch+' 輪。選取依據：'+run.graphsage.training_config.selection);
+    area.textContent=run.source+' · '+modelName[model]+' · '+(model==='xgboost'?'依驗證集 AP 選取，採用 '+run.selection.best_params.n_estimators+' 棵樹。':model==='rule_based'?'依固定規則產生排序。':'依驗證表現從 '+run.graphsage.training_config.epochs+' 輪選取第 '+run.graphsage.training_config.selected_epoch+' 輪。選取依據：'+run.graphsage.training_config.selection);
     const exportBtn=document.createElement('button');exportBtn.textContent='下載此實驗紀錄';exportBtn.className='outline';exportBtn.onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(run,null,2)],{type:'application/json'}));const l=document.createElement('a');l.href=u;l.download=run.source+'.json';l.click();setTimeout(()=>URL.revokeObjectURL(u),2000);};area.append(exportBtn);
     }catch{area.textContent='紀錄讀取失敗，請再試一次。';}};
   $('#run-detail').replaceChildren();
   const record=document.createElement('a');record.href='../lab/evaluation.json';record.download='evaluation.json';record.textContent='下載本次結果所在的封存紀錄';source.append(record);
   if(setting==='S2' && model==='xgboost'){const t=document.createElement('a');t.href='../lab/?stage=training&model=xgb&seed='+seed;t.textContent='　查看這次訓練';source.append(t);}
-  else source.append(model==='rule_based'?' · 人工規則沒有訓練輪次。':' · 此版本未提供可核對的逐輪訓練曲線。');
+  else source.append(model==='rule_based'?' · 規則式沒有訓練輪次。':' · 此版本未提供可核對的逐輪訓練曲線。');
   state.page = 0;
   render();
 }
@@ -196,7 +197,7 @@ function render() {
   }
   const all=reviewRows(), pages=Math.max(1,Math.ceil(all.length/pageSize));
   state.page=Math.min(state.page,pages-1);
-  $('#review-title').textContent=({budget:'依查核量排序的帳戶',tp:'提示且有標記的帳戶',queue:'我的檢視清單',fp:'誤報案例：模型提示、資料標記為 0',fn:'漏報案例：模型未提示、資料標記為 1'})[state.view]||'門檻提示清單';
+  $('#review-title').textContent=({budget:'依查核量排序的帳戶',tp:'提示且有標記的帳戶',queue:'我的檢視清單',fp:'誤報案例：模型提示、帳戶未標記',fn:'漏掉案例：模型未提示、帳戶有標記'})[state.view]||'門檻提示清單';
   const [score]=columns[selection()[2]];
   $('#rows').replaceChildren(all.length ? table(['帳戶','分數','檢視狀態','證據與備註','操作'],all.slice(state.page*pageSize,(state.page+1)*pageSize).map(row=>{
     const id=row[0], saved=notes[key(id)] || {};
@@ -253,7 +254,7 @@ try {
     return mean.toFixed(4)+' ± '+sd.toFixed(4);
   }
   $('#temporal-results').append(table(['模型','晚期測試 AP','前100名找回比例','固定門檻 F1'],
-    Object.entries({rule_based:'人工規則',xgboost:'XGBoost',graphsage:'GraphSAGE'}).map(([key,name])=>{
+    Object.entries({rule_based:modelName.rule_based,xgboost:modelName.xgboost,graphsage:modelName.graphsage}).map(([key,name])=>{
       const scores=evidence.runs.map(run=>run[key]);
       return [name,aggregate(scores.map(m=>m.pr_auc)),aggregate(scores.map(m=>m.top_k['100'].recall)),aggregate(scores.map(m=>m.f1))];
     })));
@@ -264,8 +265,8 @@ try {
 function openTestCase(row){
   const [setting,seed,model]=selection(),[score,pred]=columns[model],id=row[0];
   const facts=[
-    ['資料來源',`封存 E1 測試集 · ${setting} · Seed ${seed}`],['模型',model],
-    ['帳戶資料標記',String(row[1])],['模型判定',row[pred]?'有提示':'未提示'],
+    ['資料來源',`封存 E1 測試集 · ${setting} · Seed ${seed}`],['模型',modelName[model]],
+    ['帳戶標記',Number(row[1])===1?'有標記':'未標記'],['模型判定',row[pred]?'有提示':'未提示'],
     ['分數／固定門檻',row[score].toFixed(5)+'／'+current.metrics[model].threshold.toFixed(5)]
   ];
   const related=edges.filter(([a,b])=>a===id||b===id);
@@ -273,8 +274,8 @@ function openTestCase(row){
   const evidence=[`帳戶相關交易共 ${related.length} 筆`,...examples].join('\n');
   const dialog=$('#test-case');
   dialog.querySelector('h2').textContent='封存研究測試集 · 帳戶 #'+id;
-  $('#test-context').textContent=row[pred]===row[1]?'模型判定與資料標記一致':row[pred]?'誤報：模型提示，資料標記為 0':'漏報：模型未提示，資料標記為 1';
-  $('#test-facts').replaceChildren(table(['項目','本次條件'],facts),table(['同一帳戶','分數','門檻','判定'],Object.entries(columns).map(([m,[s,p]])=>[m,row[s].toFixed(5),current.metrics[m].threshold.toFixed(5),row[p]?(row[1]?'找到':'誤報'):(row[1]?'漏掉':'未提示')])));
+  $('#test-context').textContent=row[pred]===row[1]?'模型判定與帳戶標記一致':row[pred]?'誤報：模型提示，帳戶未標記':'漏掉：模型未提示，帳戶有標記';
+  $('#test-facts').replaceChildren(table(['項目','本次條件'],facts),table(['同一帳戶','分數','門檻','判定'],Object.entries(columns).map(([m,[s,p]])=>[modelName[m],row[s].toFixed(5),current.metrics[m].threshold.toFixed(5),row[p]?(row[1]?'找到':'誤報'):(row[1]?'漏掉':'未提示')])));
   $('#test-transactions').textContent=evidence+'\n';
   const research=link(id);research.textContent='在研究過程追查此帳戶';$('#test-transactions').append(research);
   $('#test-report').onclick=()=>exportReport(id,facts,evidence,notes[key(id)]?.observation,'封存測試使用模擬帳戶標記。交易節錄供查核，無法單獨解釋模型判定。');
