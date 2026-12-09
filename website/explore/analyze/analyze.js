@@ -89,7 +89,7 @@ function fitMessage() {
   if (lastAudit && (lastAudit.max_step > 149 || lastAudit.min_step < 1))
     notes.push('時間值超出訓練資料的 1–149 步。請核對單位；秒、分鐘和模擬步長會產生不同的交易間隔。');
   if (!nodeText.trim()) notes.push('只列出有交易的帳戶，未出現的帳戶不在排序中。');
-  notes.push(sampleSource ? '這是小組完整研究快照，包含訓練、驗證與測試帳戶。本頁只輸入交易與帳戶編號；有標籤的保留測試結果請到模型表現頁依研究版本核對。' : '可以依模型分數排序帳戶、檢視交易往來。本頁未輸入帳戶標籤，不計算準確率。');
+  notes.push(sampleSource ? '這是小組完整研究快照，包含訓練、驗證與測試帳戶。本頁只輸入交易與帳戶編號；有標籤的保留測試結果請到「模型準確度」頁依研究版本核對。' : '可以依模型分數排序帳戶、檢視交易往來。本頁未輸入帳戶標籤，不計算準確率。');
   if(lastAudit && lastAudit.accounts<=2) notes.push('往來對象很少，請核對是否只匯出單一帳戶的片段。');
   return notes.join(' ');
 }
@@ -117,7 +117,7 @@ function testSummary(){
   const pos=rows.filter(r=>splitInfo.positive.has(r.nodeid)).length;
   const part=m=>{const tp=rows.filter(r=>r[m+'_pred']&&splitInfo.positive.has(r.nodeid)).length,fp=rows.filter(r=>r[m+'_pred']&&!splitInfo.positive.has(r.nodeid)).length;return `找到 ${tp} / ${pos}、誤報 ${fp}`};
   const others=result.rows.length-rows.length;
-  return `<h3>只看測試帳戶（模型訓練時沒看過）</h3><p>測試帳戶 ${rows.length.toLocaleString()} 個，其中 ${pos} 個有標記。GraphSAGE：${part('graphsage')}；XGBoost：${part('xgboost')}。</p><p class="sourcesline">其餘 ${others.toLocaleString()} 個是訓練或驗證帳戶，模型在訓練、選參時已看過，分數偏高是預期現象，不能當成效能證據。本頁使用 2026-11-23 補強版模型；E1 定稿結果請看「模型表現」頁。切分依 seed 0，<a href="research-split.json" download>下載切分紀錄</a>。</p>`;
+  return `<h3>只看測試帳戶（模型訓練時沒看過）</h3><p>測試帳戶 ${rows.length.toLocaleString()} 個，其中 ${pos} 個有標記。GraphSAGE：${part('graphsage')}；XGBoost：${part('xgboost')}。</p><p class="sourcesline">其餘 ${others.toLocaleString()} 個是訓練或驗證帳戶，模型在訓練、選參時已看過，分數偏高是預期現象，不能當成效能證據。本頁使用 2026-11-23 補強版模型；E1 定稿結果請看「模型準確度」頁。切分依 seed 0，<a href="research-split.json" download>下載切分紀錄</a>。</p>`;
 }
 function presentFinding() {
   $('#result-source').textContent=sourceName();if($('#account-dialog').open)$('#account-dialog').close();
