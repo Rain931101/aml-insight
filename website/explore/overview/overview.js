@@ -1,5 +1,7 @@
 import {exportReport} from '../case-report.js';
 import {timeline} from '../lab/calculations.mjs';
+// Model scores: never show a rounded 1 or 0, which reads as certainty.
+function fmtScore(v,d=5){const s=v.toFixed(d);if(v<1&&s===(1).toFixed(d))return '> 0.'+'9'.repeat(d);if(v>0&&s===(0).toFixed(d))return '< 0.'+'0'.repeat(d-1)+'1';return s}
 
 const $ = selector => document.querySelector(selector);
 const format = value => value.toLocaleString('zh-TW');
@@ -210,7 +212,7 @@ function render() {
     button.onclick=()=>{if(saveNote(id,select.value,textarea.value.trim())){if(state.view==='queue'&&!notes[key(id)])render();else button.textContent='已儲存';}};
     const inspect=document.createElement('button');inspect.className='outline';inspect.textContent='#'+id;
     inspect.onclick=()=>openTestCase(row);
-    return [inspect,row[score].toFixed(5),select,textarea,button];
+    return [inspect,fmtScore(row[score]),select,textarea,button];
   })) : reviewEmpty());
   $('#page').textContent=`${state.page+1} / ${pages} 頁 · ${all.length} 個帳戶`;
   $('#export').disabled=!all.length;
@@ -267,7 +269,7 @@ function openTestCase(row){
   const facts=[
     ['資料來源',`封存 E1 測試集 · ${setting} · Seed ${seed}`],['模型',modelName[model]],
     ['帳戶標記',Number(row[1])===1?'有標記':'未標記'],['模型判定',row[pred]?'有提示':'未提示'],
-    ['分數／固定門檻',row[score].toFixed(5)+'／'+current.metrics[model].threshold.toFixed(5)]
+    ['分數／固定門檻',fmtScore(row[score])+'／'+current.metrics[model].threshold.toFixed(5)]
   ];
   const related=edges.filter(([a,b])=>a===id||b===id);
   const examples=related.slice(0,3).map(([a,b,v,t])=>`Step ${t}：#${a} → #${b}，金額 ${v}`);
@@ -275,7 +277,7 @@ function openTestCase(row){
   const dialog=$('#test-case');
   dialog.querySelector('h2').textContent='封存研究測試集 · 帳戶 #'+id;
   $('#test-context').textContent=row[pred]===row[1]?'模型判定與帳戶標記一致':row[pred]?'誤報：模型提示，帳戶未標記':'漏掉：模型未提示，帳戶有標記';
-  $('#test-facts').replaceChildren(table(['項目','本次條件'],facts),table(['同一帳戶','分數','門檻','判定'],Object.entries(columns).map(([m,[s,p]])=>[modelName[m],row[s].toFixed(5),current.metrics[m].threshold.toFixed(5),row[p]?(row[1]?'找到':'誤報'):(row[1]?'漏掉':'未提示')])));
+  $('#test-facts').replaceChildren(table(['項目','本次條件'],facts),table(['同一帳戶','分數','門檻','判定'],Object.entries(columns).map(([m,[s,p]])=>[modelName[m],fmtScore(row[s]),current.metrics[m].threshold.toFixed(5),row[p]?(row[1]?'找到':'誤報'):(row[1]?'漏掉':'未提示')])));
   $('#test-transactions').textContent=evidence+'\n';
   const research=link(id);research.textContent='在研究過程追查此帳戶';$('#test-transactions').append(research);
   $('#test-report').onclick=()=>exportReport(id,facts,evidence,notes[key(id)]?.observation,'封存測試使用模擬帳戶標記。交易節錄供查核，無法單獨解釋模型判定。');
