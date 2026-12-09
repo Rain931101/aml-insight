@@ -56,6 +56,65 @@ downloadLink.href = new URL('website-source.zip', root).href;
 downloadLink.setAttribute('download', '');
 downloadLink.textContent = '下載網站原始碼';
 nav.append(downloadLink);
+
+// One glossary for the whole site, so every page uses the same words.
+const glossaryTerms = [
+  ['有標記／未標記', 'AMLSim 合成資料本身給的答案（isFraud = 1／0）。這是模擬資料的設定，不是真實犯罪判決。'],
+  ['模型分數', '模型輸出 0 到 1 的分數，越高代表越像有標記帳戶。分數不是犯罪機率。'],
+  ['門檻', '在驗證組決定、之後不再調整的分數線。GraphSAGE E1 為 0.69710，2026-11-23 補強版為 0.70374。'],
+  ['提示／未提示', '分數達到門檻稱為「提示」，代表模型建議優先查核，不代表判定有罪。'],
+  ['誤報', '模型提示了，但帳戶未標記。'],
+  ['漏掉', '帳戶有標記，但模型沒有提示。'],
+  ['召回率', '所有有標記帳戶中，模型找到幾成。'],
+  ['精確率', '模型提示的帳戶中，幾成真的有標記。'],
+  ['AP（平均精確度）', '把帳戶依分數排序後，綜合各名次精確率的分數，越接近 1 越好；全部亂猜約等於有標記比例（約 0.09）。'],
+  ['GraphSAGE（往來網絡模型）', '圖神經網路，除了帳戶自己的特徵，也看它和誰有交易往來。'],
+  ['XGBoost（交易行為模型）', '梯度提升樹，只看由交易彙整出的帳戶特徵，不看往來網絡。'],
+  ['規則式（對照組）', '用固定規則打分數的簡單方法，作為比較基準。'],
+  ['S1／S2', 'S1 使用完整特徵；S2 拿掉金額相關特徵，檢查模型是否只靠金額判斷。主結果採 S2。'],
+  ['訓練組／驗證組／測試組', '依 60/20/20 切分帳戶。模型用訓練組學習、用驗證組選設定，測試組只評估一次。'],
+  ['seed（隨機種子）', '控制切分與訓練隨機性的編號。E1 用 5 個 seed 重複，報告平均與標準差。'],
+  ['E1 定稿／探索性補強', 'E1 是 2026-11-16 封存的正式結果；探索性補強是 2026-11-23 之後的追加實驗，不取代 E1。'],
+];
+const glossaryLink = document.createElement('a');
+glossaryLink.href = '#glossary';
+glossaryLink.dataset.glossary = '';
+glossaryLink.setAttribute('aria-haspopup', 'dialog');
+glossaryLink.textContent = '名詞解釋';
+nav.append(glossaryLink);
+const glossary = document.createElement('dialog');
+glossary.className = 'glossary-dialog';
+glossary.setAttribute('aria-labelledby', 'glossary-title');
+const glossaryHead = document.createElement('div');
+glossaryHead.className = 'glossary-head';
+const glossaryTitle = document.createElement('h2');
+glossaryTitle.id = 'glossary-title';
+glossaryTitle.textContent = '名詞解釋';
+const glossaryClose = document.createElement('button');
+glossaryClose.type = 'button';
+glossaryClose.textContent = '關閉 ×';
+glossaryClose.onclick = () => glossary.close();
+glossaryHead.append(glossaryTitle, glossaryClose);
+const glossaryList = document.createElement('dl');
+for (const [term, meaning] of glossaryTerms) {
+  const dt = document.createElement('dt');
+  dt.textContent = term;
+  const dd = document.createElement('dd');
+  dd.textContent = meaning;
+  glossaryList.append(dt, dd);
+}
+glossary.append(glossaryHead, glossaryList);
+document.body.append(glossary);
+let glossaryOpener = null;
+document.addEventListener('click', event => {
+  const opener = event.target.closest('[data-glossary]');
+  if (!opener) return;
+  event.preventDefault();
+  if (opener.closest('dialog')?.open) opener.closest('dialog').close();
+  glossaryOpener = opener.closest('.workspace-drawer') ? menu : opener;
+  glossary.showModal();
+});
+glossary.addEventListener('close', () => glossaryOpener?.focus());
 const menu = document.createElement('button');
 menu.type = 'button';
 menu.className = 'workspace-menu';
