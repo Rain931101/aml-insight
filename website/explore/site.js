@@ -1,14 +1,15 @@
 // All pages use the same primary navigation and current-page indicator.
 const here = new URL(location.href);
 const root = new URL('../', import.meta.url);
+// Tool pages first; research pages are grouped as evidence for the model.
 const links = [
-  ['工作總覽', './', '⌂','開始'],
-  ['分析交易資料', 'explore/analyze/', '↗','查核交易'],
-  ['查交易往來', 'explore/', '⌘'],
-  ['我的查核紀錄','explore/overview/?mode=notes','☷'],
-  ['模型表現', 'explore/overview/', '▥','驗證模型'],
+  ['開始分析', './', '⌂','查核工具'],
+  ['查核清單', 'explore/analyze/', '↗'],
+  ['查核紀錄','explore/overview/?mode=notes','☷'],
+  ['模型準確度', 'explore/overview/', '▥','模型說明'],
   ['誤判案例','explore/overview/?mode=errors','◇'],
-  ['研究過程', 'explore/lab/', '≡','研究'],
+  ['案例往來圖', 'explore/', '⌘'],
+  ['研究過程', 'explore/lab/', '≡'],
 ];
 
 function normalized(path) {
@@ -222,7 +223,7 @@ function showView(href, remember = true) {
   if (active && active !== pane) active.hidden = true;
   pane.hidden = false;
   active = pane;
-  for (const anchor of document.querySelectorAll('.site-header nav a,.workspace-drawer nav a')) {
+  for (const anchor of document.querySelectorAll('.site-header nav a:not([data-glossary]),.workspace-drawer nav a:not([data-glossary])')) {
     if (routeKey(new URL(anchor.href)) === routeKey(url)) anchor.setAttribute('aria-current','page');
     else anchor.removeAttribute('aria-current');
   }
@@ -237,7 +238,7 @@ function follow(event) {
   if (showView(anchor.href)) event.preventDefault();
 }
 document.addEventListener('click', follow);
-// A fresh visit or reload always starts from the URL (the root shows 工作總覽), not the last page viewed.
+// A fresh visit or reload always starts from the URL (the root shows 開始分析), not the last page viewed.
 const initial = location.href;
 history.replaceState({workView:initial}, '', root.href);
 showView(initial, false);

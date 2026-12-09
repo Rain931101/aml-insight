@@ -10,7 +10,7 @@ const performanceOnly = !['errors', 'notes'].includes(mode);
 if (performanceOnly) document.querySelector('h1 + p').textContent = '比較固定門檻下的模型表現、查核量與跨資料測試結果。';
 const state = {view:mode==='errors'?'fn':mode==='notes'?'queue':'trend', step:1, page:0};
 document.body.dataset.task=mode||'performance';
-if(mode) document.querySelector('h1').textContent=mode==='errors'?'誤判案例':'我的查核紀錄';
+if(mode) document.querySelector('h1').textContent=mode==='errors'?'誤判案例':'查核紀錄';
 for(const kind of ['fp','fn']) $('#case-'+kind).onclick=()=>{state.view=kind;state.page=0;render();};
 function showDrafts(){
  const area=$('#import-notes');area.textContent='此瀏覽器的匯入查核草稿';
