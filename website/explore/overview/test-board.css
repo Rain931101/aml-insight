@@ -13,7 +13,7 @@
 @media(min-width:1280px){
  [data-desk=overview] #dashboard:not([hidden]) {grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
  [data-desk=overview] #dashboard>* {grid-column:1/-1}
- [data-desk=overview] #dashboard>.performance {grid-column:1}
+ [data-desk=overview] #dashboard>.performance {grid-column:1 / -1}
  [data-desk=overview] #dashboard>#external-tests {grid-column:2;background:#fff4c9}
 }
 

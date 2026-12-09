@@ -1,0 +1,16 @@
+{
+  "accounts": 20000,
+  "transactions": 120558,
+  "models": {
+    "graphsage": {
+      "test_accounts": 4000,
+      "max_score_difference": 4.4129389620284343e-7,
+      "prediction_mismatches": 0
+    },
+    "xgboost": {
+      "test_accounts": 4000,
+      "max_score_difference": 2.458173096187011e-7,
+      "prediction_mismatches": 0
+    }
+  }
+}

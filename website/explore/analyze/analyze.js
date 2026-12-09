@@ -12,7 +12,7 @@ function setBusy(value){busy=value;$('#validate').disabled=value||!ready||!txTex
 let browserMode = true;
 function deviceRequest(path,payload){
   return new Promise((resolve,reject)=>{
-    const worker=new Worker(new URL('./browser-inference.js',import.meta.url));
+    const worker=new Worker(new URL('./browser-inference.js?v=research-replay1',import.meta.url));
     worker.onmessage=({data})=>{worker.terminate();data.error?reject(Error(data.error)):resolve(data.value)};
     worker.onerror=()=>{worker.terminate();reject(Error('瀏覽器模型運算失敗。'))};
     worker.postMessage({path,payload});
@@ -30,7 +30,24 @@ async function readFile(id){
  try{const bytes=await f.arrayBuffer();const text=new TextDecoder('utf-8',{fatal:true}).decode(bytes);if(own!==generation)return;if(id==='transactions'){prepareMapping(text);}else{nodeText=text;invalidate();}setBusy(false);$('#file-summary').textContent='已讀取 '+f.name+'；尚未進行預測。'}catch(err){if(own===generation){showError(err.message+' · 請確認為 UTF-8 CSV。');setBusy(false)}}
 }
 $('#transactions').onchange=()=>readFile('transactions');$('#nodes').onchange=()=>readFile('nodes');
-$('#sample').onclick=()=>{$('#mapping').hidden=true;sampleSource=true;txText='sourceNodeId,targetNodeId,value,time\n'+Array.from({length:40},(_,i)=>`${100+i%8},${108+i%10},${100+i*3},${1+i}`).join('\n')+'\n'+Array.from({length:30},(_,i)=>`${120+i%12},100,${80+i},${20+i}`).join('\n')+'\n100,101,90,51\n101,102,90,52\n102,100,90,53\n';nodeText='nodeid\n'+Array.from({length:34},(_,i)=>100+i).join('\n')+'\n';$('#transactions').value='';$('#nodes').value='';invalidate();$('#file-summary').textContent='已載入 73 筆人工合成示範事件、34 個帳戶；僅展示輸入流程，沒有真實標籤或效能結論。'};
+$('#sample').onclick=async()=>{
+  const own=++generation;
+  setBusy(true);clearError();
+  try {
+    const responses=await Promise.all(['example-transactions.csv','research-nodes.csv','research-sample.json'].map(path=>fetch(path)));
+    if(responses.some(r=>!r.ok))throw Error('研究資料讀取失敗，請重試。');
+    const [transactions,accounts,source]=await Promise.all([responses[0].text(),responses[1].text(),responses[2].json()]);
+    const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(transactions));
+    const digest=Array.from(new Uint8Array(hash),v=>v.toString(16).padStart(2,'0')).join('');
+    if(digest!==source.sha256)throw Error('研究交易檔案與來源紀錄不一致，已停止載入。');
+    if(own!==generation)return false;
+    $('#mapping').hidden=true;sampleSource=true;txText=transactions;nodeText=accounts;
+    $('#transactions').value='';$('#nodes').value='';invalidate();$('#origin').value='simulation';
+    $('#file-summary').textContent=`已載入小組 AMLSim 研究資料：${source.transactions.toLocaleString()} 筆交易、${source.accounts.toLocaleString()} 個帳戶。完整研究快照包含訓練、驗證及測試帳戶；本次為固定模型重新推論。`;
+    return true;
+  }catch(error){if(own===generation)showError(error.message);return false;}
+  finally{if(own===generation || sampleSource)setBusy(false);}
+};
 function reset(){sampleSource=false;$('#mapping').replaceChildren();$('#mapping').hidden=true;txText='';nodeText='';result=null;$('#transactions').value='';$('#nodes').value='';$('#search').value='';page=0;invalidate()}
 $('#clear').onclick=reset;$('#restart').onclick=reset;$('#back-input').onclick=()=>{step('upload');$('#confirm-snapshot').checked=false;$('#predict').disabled=true;clearError()};
 function prepareMapping(text){
@@ -69,7 +86,7 @@ function fitMessage() {
   if (lastAudit && (lastAudit.max_step > 149 || lastAudit.min_step < 1))
     notes.push('時間值超出訓練資料的 1–149 步。請核對單位；秒、分鐘和模擬步長會產生不同的交易間隔。');
   if (!nodeText.trim()) notes.push('只列出有交易的帳戶，未出現的帳戶不在排序中。');
-  notes.push('可以依模型分數排序帳戶、檢視交易往來。這份輸入沒有真實標記，無法計算準確率。');
+  notes.push(sampleSource ? '這是小組完整研究快照，包含訓練、驗證與測試帳戶。本頁只輸入交易與帳戶編號；有標籤的保留測試結果請到模型表現頁依研究版本核對。' : '可以依模型分數排序帳戶、檢視交易往來。本頁未輸入帳戶標籤，不計算準確率。');
   if(lastAudit && lastAudit.accounts<=2) notes.push('往來對象很少，請核對是否只匯出單一帳戶的片段。');
   return notes.join(' ');
 }
@@ -89,7 +106,7 @@ $('#show-alerts').onclick = () => {
 function alertCount() {
   return result.rows.filter(row => row.xgboost_pred || row.graphsage_pred).length;
 }
-function sourceName(){return sampleSource?'73 筆人工合成示範資料':'本次匯入資料';}
+function sourceName(){return sampleSource?'小組 AMLSim 完整研究資料':'本次匯入資料';}
 $('#import-budget').onchange=()=>{page=0;renderRows();};
 function presentFinding() {
   $('#result-source').textContent=sourceName();if($('#account-dialog').open)$('#account-dialog').close();
@@ -123,7 +140,7 @@ function renderAccount(){const r=selected;$('#account-title').textContent='帳�
 $$('[data-view]').forEach(b=>b.onclick=()=>{detailView=b.dataset.view;renderAccount()});$('#close-account').onclick=()=>$('#account-dialog').close();$('#account-dialog').addEventListener('close',()=>{$('#results-view').classList.remove('with-case');document.documentElement.classList.remove('modal-open');Object.assign(document.body.style,{position:'',top:'',left:'',right:''});if(scrollLock)window.scrollTo(0,scrollLock.y);scrollLock=null});
 function download(text,type,name){const u=URL.createObjectURL(new Blob([text],{type})),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),3000)}
 function csv(rows){return '\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\n')}
-$('#template').onclick=()=>download('sourceNodeId,targetNodeId,value,time\n100,101,250,1\n101,102,100,2\n','text/csv','transactions-template.csv');
+$('#template').onclick=()=>download('sourceNodeId,targetNodeId,value,time\n216,14730,163.3,1\n322,5431,143.11,1\n','text/csv','transactions-template.csv');
 $('#export').onclick=()=>{if(!result)return;const cols=['nodeid','xgboost_score','graphsage_score','xgboost_pred','graphsage_pred'];download(csv([cols,...ranked().map(r=>cols.map(c=>r[c]))]),'text/csv;charset=utf-8','snapshot-risk-ranking.csv')};
 $('#export-receipt').onclick=()=>{if(!result)return;download(JSON.stringify({created_at:new Date().toISOString(),source_declaration:$('#origin').value,applicability:fitMessage(),alert_accounts:alertCount(),version:result.version,model_hashes:result.model_hashes,thresholds:result.thresholds,audit:result.audit,sort:$('#sort').value,filter:$('#filter').value,search:$('#search').value,scope:'exploratory inference; no evaluation labels used'},null,2),'application/json','snapshot-analysis-receipt.json')};
 (async()=>{
@@ -134,7 +151,6 @@ $('#export-receipt').onclick=()=>{if(!result)return;download(JSON.stringify({cre
         const health = await response.json();
         if (health.ready === true && health.thresholds && health.version) {
           browserMode = false;
-          $('#api-status').title = health.version;
         }
       }
     } catch {
@@ -142,10 +158,10 @@ $('#export-receipt').onclick=()=>{if(!result)return;download(JSON.stringify({cre
     }
   }
   ready = true;
-  $('#api-status').textContent = browserMode ? '在此裝置分析' : '本機模型服務已就緒';
   setBusy(false);
  if (ready && new URLSearchParams(location.search).get('demo') === '1') {
-   $('#sample').click();
+   const loaded = await $('#sample').onclick();
+   if (!loaded) return;
    await $('#validate').onclick();
    if (!$('#validation-view').hidden) {
      $('#confirm-snapshot').checked = true;
@@ -301,7 +317,7 @@ function renderReport(row){
   $('#case-state').value=draft.status;$('#case-state').onchange=e=>{draft.status=e.target.value;persistDraft(row.nodeid);};
   $('#case-note').value=draft.note;$('#case-note').oninput=e=>{draft.note=e.target.value;persistDraft(row.nodeid);};
   $('#case-download').onclick=()=>exportReport(row.nodeid,[
-    ['資料來源',sampleSource?'人工合成示範交易':'使用者匯入交易'],['模型版本',result.version],
+    ['資料來源',sampleSource?'小組 AMLSim 研究交易（完整快照）':'使用者匯入交易'],['模型版本',result.version],
     ['觀測範圍',`Step ${result.audit.min_step}–${result.audit.max_step}，${result.audit.transactions} 筆交易`],
     ...['xgboost','graphsage'].map(m=>[m,`分數 ${row[m+'_score'].toFixed(5)}／門檻 ${result.thresholds[m].toFixed(5)}／${row[m+'_pred']?'提示':'未提示'}`]),
     ['查核狀態',draft.status]],draft.evidence,draft.note,'本次資料未提供真實標籤。分數僅供安排查核順序，單筆交易不能證明洗錢。');

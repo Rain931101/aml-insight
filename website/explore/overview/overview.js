@@ -5,6 +5,8 @@ const $ = selector => document.querySelector(selector);
 const format = value => value.toLocaleString('zh-TW');
 const columns = {graphsage:[2,3], xgboost:[4,5], rule_based:[6,7]};
 const mode = new URLSearchParams(location.search).get('mode');
+const performanceOnly = !['errors', 'notes'].includes(mode);
+if (performanceOnly) document.querySelector('h1 + p').textContent = '比較固定門檻下的模型表現、查核量與跨資料測試結果。';
 const state = {view:mode==='errors'?'fn':mode==='notes'?'queue':'trend', step:1, page:0};
 document.body.dataset.task=mode||'performance';
 if(mode) document.querySelector('h1').textContent=mode==='errors'?'誤判案例':'我的查核紀錄';
@@ -54,7 +56,7 @@ function populate() {
   const positives = current.rows.filter(row => row[1] === 1).length;
   const alerts = current.rows.filter(row => row[columns[model][1]] === 1).length;
   $('#stats').innerHTML = [['test 帳戶',current.rows.length],['標籤 1／標籤 0',format(positives)+' / '+format(current.rows.length-positives)],['相關交易',edges.length],['超過固定門檻',alerts]].map(([label,value]) => `<div class="stat"><span>${label}</span><strong>${typeof value === 'number' ? format(value) : value}</strong></div>`).join('');
-  $('#status').textContent = `E1 ${setting} · Seed ${seed} · 門檻 ${current.metrics[model].threshold.toFixed(5)} · Test 帳戶標籤`;
+  $('#status').textContent = `2026-11-16 封存 E1 ${setting} · Seed ${seed} · 門檻 ${current.metrics[model].threshold.toFixed(5)} · Test 帳戶標籤`;
   const [[tn, fp], [fn, tp]] = current.metrics[model].confusion_matrix;
   $('#plain-summary').textContent=format(tp+fn)+' 個有標記帳戶中，找到 '+format(tp)+' 個、漏掉 '+format(fn)+' 個，另有 '+format(fp)+' 個誤報。資料來源為所選封存測試集。';
   const pct = n => (100*n).toFixed(2)+'%';
@@ -66,7 +68,7 @@ function populate() {
   ];
   $('#performance').innerHTML = performance.map(([label,value]) =>
     `<div><span>${label}</span><strong>${value}</strong></div>`).join('');
-  for(const [index,kind] of [[2,'fp'],[3,'fn']]){
+  for(const [index,kind] of (performanceOnly ? [] : [[2,'fp'],[3,'fn']])){
     const card=$('#performance').children[index];
     const button=document.createElement('button');
     button.className='outline';button.textContent='查看案例';
@@ -87,10 +89,12 @@ function populate() {
   }
   updateBudget();$('#budget').onchange=()=>{updateBudget();state.page=0;render();};
   function review(kind){state.view=kind;state.page=0;render();$('#review-title').focus();}
+  if (!performanceOnly) {
   $('#budget-open').onclick=()=>review('budget');
   $('#outcome-links').replaceChildren(...[['alerts','全部提示',alerts],['tp','提示且有標記',tp],['fn','漏掉',fn]].map(([kind,label,n])=>{
     const b=document.createElement('button');b.className='outline';b.textContent=label+' '+n+' 戶';b.onclick=()=>review(kind);return b;
   }));
+  }
   const source=$('#run-source');source.textContent='封存研究測試集 · E1 '+setting+' · Seed '+seed+' · '+model+' ';
   const inspect=document.createElement('button');inspect.className='outline';inspect.textContent='查看這次訓練與選參紀錄';source.append(inspect);
   inspect.id='inspect-run';inspect.onclick=async()=>{const area=$('#run-detail');area.textContent='讀取中…';
@@ -107,7 +111,7 @@ function populate() {
 }
 function draw() {
   const canvas = $('#chart');
-  if (!canvas.clientWidth || !bins) return;
+  if (!canvas || !canvas.clientWidth || !bins) return;
   const w = canvas.clientWidth, h = canvas.clientHeight, scale = window.devicePixelRatio || 1;
   canvas.width = w*scale; canvas.height = h*scale;
   const ctx = canvas.getContext('2d'); ctx.scale(scale,scale);
@@ -178,6 +182,7 @@ function reviewEmpty(){
   return panel;
 }
 function render() {
+  if (performanceOnly) return;
   for(const kind of ['fp','fn']) $('#case-'+kind).setAttribute('aria-pressed',String(state.view===kind));
   for (const view of ['trend','alerts','queue']) $('#'+view).setAttribute('aria-pressed',String(state.view===view));
   $('#timeline').hidden=state.view!=='trend';
@@ -234,7 +239,10 @@ try {
     const select = $('#'+id);
     if ([...select.options].some(option => option.value === params.get(id))) select.value = params.get(id);
   }
-  $('#dashboard').hidden=false; const query=new URLSearchParams(location.search);for(const id of ['setting','model','seed']){const element=$('#'+id),v=query.get(id);if([...element.options].some(o=>o.value===v))element.value=v;}populate();if(query.get('run')==='1')$('#inspect-run').click(); if(new URLSearchParams(location.search).get('case')==='fn'){state.view='fn';render();const first=reviewRows()[0];if(first)openTestCase(first);} new ResizeObserver(draw).observe($('#chart'));
+  if (performanceOnly) {
+    for (const id of ['review-controls', 'timeline', 'review', 'budget-open', 'outcome-links']) $('#'+id).remove();
+  }
+  $('#dashboard').hidden=false; const query=new URLSearchParams(location.search);for(const id of ['setting','model','seed']){const element=$('#'+id),v=query.get(id);if([...element.options].some(o=>o.value===v))element.value=v;}populate();if(query.get('run')==='1')$('#inspect-run').click(); if(!performanceOnly && new URLSearchParams(location.search).get('case')==='fn'){state.view='fn';render();const first=reviewRows()[0];if(first)openTestCase(first);} if (!performanceOnly) new ResizeObserver(draw).observe($('#chart'));
 } catch { $('#status').textContent='無法載入封存研究資料。請重新整理頁面。'; }
 
 try {

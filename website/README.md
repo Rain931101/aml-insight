@@ -19,3 +19,12 @@ Firebase Hosting 的靜態網站原始碼；保留原生 HTML、CSS、JavaScript
 其餘四份資料位於跨資料比較；環狀與多方匯入有相同交易，小範例僅 4 正例，IBM 有標籤及時間尺度差異。資料來源：repo 的 `reports/public_five_20261123/metrics.csv`。
 
 修改介面請參考 DESIGN_SYSTEM.md。`website-source.zip` 為同一版本可下載原始碼，不包含自身。
+
+
+## 2026-12-09 研究資料核對
+
+- 內建試查改用 `20K_fanin200cycle200` 完整 120,558 筆交易與 20,000 個帳戶，交易 CSV 與研究原始檔 SHA-256 一致。移除原先 73 筆人工示範及虛構的格式範例。
+- `research-data-audit.json` 記錄來源核對結果；執行 `python3 scripts/audit_research_data.py` 重跑。來源檔案位於同層的 `aml-insight-git`、`aml-insight-publish`。
+- `browser-replay-verification.json` 記錄實際 Worker 對完整研究快照推論與封存測試分數的差異；執行 `node scripts/verify_browser_replay.cjs` 重跑。修正 XGBoost 分裂閾值必須以 float32 比較，兩個模型各 4,000 個測試帳戶的分類均與封存一致。
+- 首頁與瀏覽器推論使用 2026-11-23 固定模型；模型表現／誤判案例使用 2026-11-16 E1 封存結果。兩組版本不得混為同一次實驗。
+- 研究原始資料本身為 AMLSim 合成資料；不是銀行實際交易。保留測試結果與包含所有分割的完整快照推論分開呈現。使用者自行上傳的交易另標為使用者匯入。

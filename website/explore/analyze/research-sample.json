@@ -1,0 +1,8 @@
+{
+  "dataset": "20K_fanin200cycle200",
+  "transactions": 120558,
+  "accounts": 20000,
+  "source": "aml-insight-git/data/raw/20K_fanin200cycle200/transactions.csv",
+  "sha256": "5f650f8b4ce7cc328f1334c65e719496920c422191adbf9fe67f8ae7cfa99fd5",
+  "scope": "完整研究交易快照；包含訓練、驗證及測試帳戶。瀏覽器重新推論，不是獨立外部驗證。"
+}

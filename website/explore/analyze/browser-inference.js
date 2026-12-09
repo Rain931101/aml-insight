@@ -74,7 +74,7 @@ function treeScore(model,raw){
   let margin=Math.log(model.base/(1-model.base));
   for(const tree of model.trees){
     let node=0;
-    while(tree.left_children[node]>=0) node=Math.fround(raw[tree.split_indices[node]])<tree.split_conditions[node]?tree.left_children[node]:tree.right_children[node];
+    while(tree.left_children[node]>=0) node=Math.fround(raw[tree.split_indices[node]])<Math.fround(tree.split_conditions[node])?tree.left_children[node]:tree.right_children[node];
     margin+=tree.split_conditions[node];
   }
   return sigmoid(margin);
