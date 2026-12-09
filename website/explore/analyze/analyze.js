@@ -144,8 +144,11 @@ async function runAnalysis(){if(busy||!ready||!txText)return false;await validat
 $('#validate').onclick=runAnalysis;
 function scopeRows(){return splitInfo?result.rows.filter(r=>splitOf(r.nodeid)==='test'):result.rows}
 function level(r){return (r.xgboost_pred?1:0)+(r.graphsage_pred?1:0)}
-function topScore(r){return Math.max(r.xgboost_score,r.graphsage_score)}
-function ranked(){if(!result)return[];let model=$('#sort').value,filter=$('#filter').value,search=$('#search').value.trim();return result.rows.filter(r=>(!search||String(r.nodeid)===search)&&(filter==='all'||!splitInfo||filter==='test'||splitOf(r.nodeid)==='test')&&(filter==='all'||filter==='test'&&splitOf(r.nodeid)==='test'||filter==='either'&&(r.xgboost_pred||r.graphsage_pred)||filter==='alert'&&level(r)===2||filter==='disagree'&&r.xgboost_pred!==r.graphsage_pred)).sort((a,b)=>model==='priority'?(level(b)-level(a)||topScore(b)-topScore(a)||a.nodeid-b.nodeid):(b[model+'_score']-a[model+'_score']||a.nodeid-b.nodeid)).slice(0,Number($('#import-budget').value)||Infinity)}
+// Within a priority level, order by the mean of each model's rank (1 = highest score).
+// Ranks keep both models equally weighted even though their score scales differ.
+const rankCache=new WeakMap();
+function rankAvg(r){let ranks=rankCache.get(result);if(!ranks){ranks=new Map();for(const m of ['xgboost','graphsage']){const sorted=[...result.rows].sort((a,b)=>b[m+'_score']-a[m+'_score']);let rank=0,prev=null;sorted.forEach((row,i)=>{if(row[m+'_score']!==prev){rank=i+1;prev=row[m+'_score']}ranks.set(row.nodeid,(ranks.get(row.nodeid)||0)+rank/2)})}rankCache.set(result,ranks)}return ranks.get(r.nodeid)}
+function ranked(){if(!result)return[];let model=$('#sort').value,filter=$('#filter').value,search=$('#search').value.trim();return result.rows.filter(r=>(!search||String(r.nodeid)===search)&&(filter==='all'||!splitInfo||filter==='test'||splitOf(r.nodeid)==='test')&&(filter==='all'||filter==='test'&&splitOf(r.nodeid)==='test'||filter==='either'&&(r.xgboost_pred||r.graphsage_pred)||filter==='alert'&&level(r)===2||filter==='disagree'&&r.xgboost_pred!==r.graphsage_pred)).sort((a,b)=>model==='priority'?(level(b)-level(a)||rankAvg(a)-rankAvg(b)||a.nodeid-b.nodeid):(b[model+'_score']-a[model+'_score']||a.nodeid-b.nodeid)).slice(0,Number($('#import-budget').value)||Infinity)}
 function renderRows(){let rows=ranked();
   const first = rows[0];
   const inspect = $('#first-account');
