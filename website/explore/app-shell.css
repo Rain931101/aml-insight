@@ -1,0 +1,6 @@
+body {margin:0;font:16px/1.45 system-ui,sans-serif}
+#workspace {height:100dvh;position:relative}
+#workspace iframe {display:block;width:100%;height:100%;border:0;background:transparent}
+#workspace iframe[hidden] {display:none}
+@media(prefers-reduced-motion:no-preference){#workspace iframe:not([hidden]) {animation:workspace-enter 360ms ease-out}}
+@media(max-width:759px){body:has(>.site-header) {height:100dvh;display:flex;flex-direction:column}#workspace {height:auto;flex:1;min-height:0}}
