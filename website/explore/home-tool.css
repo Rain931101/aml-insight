@@ -15,7 +15,7 @@
 .entry-primary .entry-text{color:#deddd5}
 .entry-primary:hover{background:#3a3b38}
 .entry:focus-visible,.tool-home a:focus-visible{outline:3px solid #7354a4;outline-offset:3px}
-.tool-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px;align-items:start}
+.tool-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px;align-items:stretch}
 .tool-panel{padding:20px 22px;background:#fff;border:1px solid #deddd5;border-radius:18px}
 .tool-panel h2{margin:0 0 12px;font-size:22px}
 .tool-panel p,.tool-panel li{font-size:16px;line-height:1.65}

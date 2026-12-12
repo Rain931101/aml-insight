@@ -1,3 +1,4 @@
+import {routeKey, publicUrl, paneKey} from './workflow.mjs';
 // All pages use the same primary navigation and current-page indicator.
 const here = new URL(location.href);
 const root = new URL('../', import.meta.url);
@@ -71,7 +72,7 @@ const glossaryTerms = [
   ['精確率', '模型提示的帳戶中，幾成真的有標記。'],
   ['AP（平均精確度）', '把帳戶依分數排序後，綜合各名次精確率的分數，越接近 1 越好；全部亂猜約等於有標記比例（約 0.09）。'],
   ['GraphSAGE（往來網絡模型）', '圖神經網路，除了帳戶自己的特徵，也看它和誰有交易往來。'],
-  ['XGBoost（交易行為模型）', '梯度提升樹，只看由交易彙整出的帳戶特徵，不看往來網絡。'],
+  ['XGBoost（交易行為模型）', '梯度提升樹，只看由交易彙整出的帳戶特徵，不直接使用圖神經網路傳遞鄰居訊息；彙整特徵仍包含往來對象數等結構資訊。'],
   ['規則式（對照組）', '用固定規則打分數的簡單方法，作為比較基準。'],
   ['S1／S2', 'S1 使用完整特徵；S2 拿掉金額相關特徵，檢查模型是否只靠金額判斷。主結果採 S2。'],
   ['訓練組／驗證組／測試組', '依 60/20/20 切分帳戶。模型用訓練組學習、用驗證組選設定，測試組只評估一次。'],
@@ -150,6 +151,7 @@ matchMedia('(min-width: 760px)').addEventListener('change', event => {
 const video = document.querySelector('#flow-video');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 function syncPlayback() {
+  if (!video) return;
   if (reducedMotion.matches || document.hidden) video.pause();
   else video.play().catch(() => {});
 }
@@ -165,36 +167,31 @@ document.addEventListener('pointermove', event => {
   const y = (event.clientY / window.innerHeight - .5) * 18;
   cancelAnimationFrame(frame);
   frame = requestAnimationFrame(() => {
-    background.style.setProperty('--ledger-x', x + 'px');
-    background.style.setProperty('--ledger-y', y + 'px');
+    background?.style.setProperty('--ledger-x', x + 'px');
+    background?.style.setProperty('--ledger-y', y + 'px');
   });
 });
 document.documentElement.addEventListener('pointerleave', () => {
   cancelAnimationFrame(frame);
-  background.style.removeProperty('--ledger-x');
-  background.style.removeProperty('--ledger-y');
+  background?.style.removeProperty('--ledger-x');
+  background?.style.removeProperty('--ledger-y');
 });
 
 
 const workspace = document.querySelector('#workspace');
 const views = new Map();
-function routeKey(url) {
-  const path = normalized(url.pathname);
-  const mode = url.searchParams.get('mode');
-  return path === '/explore/overview' && ['errors','notes'].includes(mode) ? path+'?mode='+mode : path;
-}
 const routes = new Map(links.map(([name, path]) => [routeKey(new URL(path, root)), name]));
 let active;
 function showView(href, remember = true) {
-  const url = new URL(href, location.href);
+  const url = publicUrl(new URL(href, location.href));
   const key = normalized(url.pathname);
   const name = routes.get(routeKey(url));
   if (!name || url.origin !== location.origin) return false;
   url.searchParams.delete('ui');
   const detailed = url.search || url.hash;
-  const cacheKey = key === '/explore/analyze' && url.searchParams.get('demo') === '1' ? key + ':demo' : routeKey(url);
+  const cacheKey = paneKey(url);
   let pane = views.get(cacheKey);
-  if (!pane || (detailed && pane.dataset.request !== url.href)) {
+  if (!pane || (key !== '/explore/analyze' && detailed && pane.dataset.request !== url.href)) {
     const next = document.createElement('iframe');
     next.title = name;
     next.dataset.request = url.href;
@@ -207,6 +204,22 @@ function showView(href, remember = true) {
       const doc = next.contentDocument;
       if (!doc) return;
       doc.addEventListener('click', follow);
+      // Keep deep links made inside a view (account, stage, seed) in the browser address bar.
+      const child = next.contentWindow;
+      for (const method of ['pushState', 'replaceState']) {
+        const original = child.history[method].bind(child.history);
+        child.history[method] = (...args) => {
+          const value = original(...args);
+          const current = publicUrl(new URL(child.location.href));
+          next.dataset.request = current.href;
+          if (active === next) history.replaceState({workView:current.href}, '', current);
+          return value;
+        };
+      }
+      const current = publicUrl(new URL(child.location.href));
+      next.dataset.request = current.href;
+      if (active === next) history.replaceState({workView:current.href}, '', current);
+
       doc.addEventListener('submit', event => {
         const form = event.target;
         if (event.defaultPrevented || !form.hasAttribute('action') || form.method !== 'get') return;
@@ -220,12 +233,13 @@ function showView(href, remember = true) {
     pane = next;
     views.set(cacheKey, pane);
   }
-  if (remember && active !== pane) history.pushState({workView:url.href}, '', root.href);
+  const currentUrl = pane.dataset.request ? publicUrl(new URL(pane.dataset.request)) : url;
+  if (remember && (active !== pane || location.href !== currentUrl.href)) history.pushState({workView:currentUrl.href}, '', currentUrl);
   if (active && active !== pane) active.hidden = true;
   pane.hidden = false;
   active = pane;
   for (const anchor of document.querySelectorAll('.site-header nav a:not([data-glossary]),.workspace-drawer nav a:not([data-glossary])')) {
-    if (routeKey(new URL(anchor.href)) === routeKey(url)) anchor.setAttribute('aria-current','page');
+    if (routes.has(routeKey(new URL(anchor.href))) && routeKey(new URL(anchor.href)) === routeKey(url)) anchor.setAttribute('aria-current','page');
     else anchor.removeAttribute('aria-current');
   }
   if (drawer.open) drawer.close();
@@ -241,6 +255,6 @@ function follow(event) {
 document.addEventListener('click', follow);
 // A fresh visit or reload always starts from the URL (the root shows 開始分析), not the last page viewed.
 const initial = location.href;
-history.replaceState({workView:initial}, '', root.href);
+history.replaceState({workView:initial}, '', publicUrl(new URL(initial)));
 showView(initial, false);
 window.addEventListener('popstate', event => showView(event.state?.workView || location.href, false));

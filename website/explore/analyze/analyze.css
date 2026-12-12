@@ -16,3 +16,11 @@
 .prio-mid{background:#f4db75;color:#262725}
 .prio-low{background:#eceae2;color:#4b5b44}
 .prio-why{display:block;margin-top:2px;color:#4b5b44;font-size:12px}
+
+/* Keep the next action ahead of research context, especially on narrow screens. */
+.analysis-progress{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-block:16px}.analysis-progress p{flex:1;margin:0}.analysis-progress progress{width:100%;height:6px;accent-color:#465c3d}.analysis-progress button{min-height:44px}.model-details,.analysis-context{margin-block:12px}.analysis summary{cursor:pointer;min-height:44px;display:flex;align-items:center}.score-disclaimer{font-size:.9375rem!important;border-left:3px solid #698159;padding-left:12px}.detailtabs button{white-space:nowrap;min-height:44px}
+@media(max-width:600px){.analysis .steps{padding:10px 0;margin-bottom:12px;gap:8px}.analysis .resulthead{gap:8px}.analysis .resulthead h2{font-size:1.65rem}.analysis .resulthead>.controls{order:2;width:100%;gap:6px}.analysis .resulthead>.controls button{padding:8px 10px;font-size:.875rem}.analysis .resulthead .eyebrow{margin-block:4px}.analysis .stats .stat{padding:12px}.analysis .stats strong{font-size:1.8rem}.analysis .panel{padding:16px}.analysis #finding{font-size:1.35rem}.detailtabs{padding:10px;gap:6px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.detailtabs button{padding:8px 4px;font-size:.875rem;border-radius:12px}#account-dialog header{padding:12px 48px 12px 16px}#account-title{font-size:1.1rem}#account-body{padding:16px}.scorepair strong{font-size:1.65rem}.analysis .tablewrap::before{content:'表格可左右滑動；向右查看帳戶特徵與交易';display:block;font-size:.8125rem;color:#546749;padding-block:6px}}
+
+.result-actions{min-width:0}.result-actions>summary{min-height:44px;cursor:pointer}.result-actions>.controls{padding-block:8px}@media(max-width:600px){.analysis .resulthead{display:block}.analysis .resulthead h2{margin-block:8px}.analysis .resulthead>.result-actions{margin-block:4px}.analysis .model-details{margin-block:4px}.analysis .resulthead{margin-bottom:12px}.analysis .resulthead .controls{display:flex;flex-wrap:wrap}.analysis .resulthead .controls button{min-height:44px}}
+
+.analysis summary::after{content:'＋';margin-inline-start:8px;flex:none}.analysis details[open]>summary::after{content:'−'}

@@ -46,3 +46,7 @@
 
 /* The case title stays fixed. Each table scrolls as a unit inside the dialog. */
 #test-case :is(thead, thead tr, th) {position:static}
+
+#supplementary-research{grid-column:1/-1;min-width:0;display:grid;gap:16px}#research-versions button[aria-pressed=true]{background:#263b2e;color:white}#research-versions button{min-height:44px}#dashboard [hidden],#evaluation-controls[hidden]{display:none!important}
+
+#research-versions[hidden],#research-version-help[hidden]{display:none!important}#research-versions .research-version-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;background:#eee;color:#262725;text-decoration:none;font:inherit;text-align:center}#research-versions .research-version-link:focus-visible{outline:3px solid #7354a4;outline-offset:3px}

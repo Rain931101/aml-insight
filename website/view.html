@@ -7,14 +7,14 @@
   <link rel="stylesheet" href="./explore/site.css">
   <link rel="stylesheet" href="./explore/workspace-shell.css?v=motion5">
   <link rel="stylesheet" href="./explore/view.css?v=mobile1">
-  <link rel="stylesheet" href="./explore/home-tool.css?v=flow1">
+  <link rel="stylesheet" href="./explore/home-tool.css?v=equal-panels1">
 </head>
 <body class="site-home">
   <main class="tool-home" id="site-main">
     <header class="tool-hero">
       <p class="tool-eyebrow">洗錢防制查核輔助工具</p>
       <h1>上傳轉帳紀錄，找出該優先查核的帳戶</h1>
-      <p class="tool-lede">兩個模型會替每個帳戶打分數，分數達到門檻就提示你優先查核，並列出主要原因與交易往來。模型在你的瀏覽器內執行，交易資料不會上傳到伺服器。</p>
+      <p class="tool-lede">兩個模型會替每個帳戶打分數，分數達到門檻就提示你優先查核，並提供帳戶特徵與交易往來供你核對。模型在你的瀏覽器內執行，交易資料不會上傳到伺服器。</p>
       <div class="entry-grid">
         <a class="entry entry-primary" href="./explore/analyze/?demo=1">
           <span class="entry-kicker">第一次使用</span>
@@ -24,7 +24,7 @@
         <a class="entry" href="./explore/analyze/#transactions">
           <span class="entry-kicker">已有資料</span>
           <strong>上傳交易 CSV →</strong>
-          <span class="entry-text">選好檔案就會自動檢查並產生查核清單。格式見下方。</span>
+          <span class="entry-text">可補上帳戶清單，確認欄位後再開始分析。格式見下方。</span>
         </a>
       </div>
     </header>
@@ -35,7 +35,7 @@
         <ol>
           <li><b>上傳轉帳紀錄</b><span>一列一筆轉帳：誰轉給誰、金額、時間。</span></li>
           <li><b>看查核清單</b><span>帳戶分成高、中、低三級查核優先度：GraphSAGE（往來網絡模型）與 XGBoost（交易行為模型）都提示為高，只有一個提示為中。</span></li>
-          <li><b>打開帳戶查原因</b><span>看分數主要來自哪些特徵、它和哪些帳戶有往來，寫下查核紀錄並匯出報告。</span></li>
+          <li><b>打開帳戶查證據</b><span>查看模型使用的帳戶特徵、它和哪些帳戶有往來，寫下查核紀錄並匯出報告。</span></li>
         </ol>
       </section>
 
