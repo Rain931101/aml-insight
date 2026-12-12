@@ -84,13 +84,22 @@ function prepareMapping(text){
   const [headers,...rows]=readCsvRows(text);
   if(new Set(headers).size!==headers.length) throw Error('欄位名稱重複，請先替每一欄設定唯一名稱。');
   const fields=[['sourceNodeId','轉出帳戶','付款人'],['targetNodeId','收款帳戶','收款人'],['value','金額','交易金額'],['time','時間步','交易時間步']];
+  // Common header names for each field (compared after lower-casing and turning spaces/hyphens into _).
+  const aliases=[
+    ['sourcenodeid','source_node_id','source','sender','from','payer','轉出帳戶','付款人','來源帳戶','來源'],
+    ['targetnodeid','target_node_id','target','receiver','to','payee','收款帳戶','收款人','去向帳戶','目的帳戶'],
+    ['value','amount','transaction_amount','amt','金額','交易金額','交易額'],
+    ['time','step','timestep','time_step','transaction_time_step','時間步','交易時間步'],
+  ];
+  const normalizeHeader=value=>value.trim().toLowerCase().replace(/[\s-]+/g,'_');
   const panel=$('#mapping');panel.replaceChildren();panel.hidden=false;
   const title=document.createElement('h3');title.textContent='配對交易欄位';panel.append(title);
-  const controls=fields.map(([key,label,alias])=>{
+  const hint=document.createElement('p');hint.textContent='下拉選單列的是 CSV 欄名。常見欄名（例如 sender、amount、付款人）會自動配對，其他欄名請手動選。';panel.append(hint);
+  const controls=fields.map(([key,label],fieldIndex)=>{
     const wrapper=document.createElement('label');wrapper.textContent=label;
     const select=document.createElement('select');select.add(new Option('選擇來源欄位',''));
     headers.forEach((name,i)=>select.add(new Option(name,String(i))));
-    const match=headers.findIndex(name=>[key,label,alias].includes(name.trim()));
+    const match=headers.findIndex(name=>aliases[fieldIndex].includes(normalizeHeader(name)));
     select.value=match<0?'':String(match);wrapper.append(select);panel.append(wrapper);return select;
   });
   const preview=document.createElement('div');preview.className='tablewrap';panel.append(preview);

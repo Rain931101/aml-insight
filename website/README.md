@@ -81,3 +81,7 @@ GNNExplainer、SHAP 等方法名稱保留原文。
 - 分析顯示執行階段並可取消。取消會終止 Worker／請求，舊結果不會回填。
 - E1 封存與補充研究各有獨立分頁；原始跨資料報表、產生程式及三段時間結果的來源包位於 `explore/overview/research-sources.zip`。歷史報表不冒充本次精度修正後的新測試。
 - 回歸檢查：`node --test explore/workflow.test.mjs explore/lab/calculations.test.mjs`。研究模型重現：設定 `AML_RESEARCH_ROOT` 指向含原始封存實驗的研究目錄，再執行 `node scripts/verify_browser_replay.cjs`。
+
+## 2026-12-13 CSV 欄名別名
+
+- 恢復 12/10 版的欄名別名：`sender／receiver／amount／step`、`From／To`、`付款人／收款人`、`交易金額`、`timestep` 等常見寫法會自動配對（不分大小寫，空白與連字號視為底線）。其他欄名仍需手動選擇；欄位內容照舊在「開始分析」時逐列檢查。
