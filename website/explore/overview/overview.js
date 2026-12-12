@@ -94,8 +94,8 @@ function populate() {
   bins = timeline(edges);
   const positives = current.rows.filter(row => row[1] === 1).length;
   const alerts = current.rows.filter(row => row[columns[model][1]] === 1).length;
-  $('#stats').innerHTML = [['test 帳戶',current.rows.length],['有標記／未標記',format(positives)+' / '+format(current.rows.length-positives)],['相關交易',edges.length],['超過固定門檻',alerts]].map(([label,value]) => `<div class="stat"><span>${label}</span><strong>${typeof value === 'number' ? format(value) : value}</strong></div>`).join('');
-  $('#status').textContent = `2026-11-16 封存 E1 ${setting} · Seed ${seed} · 門檻 ${current.metrics[model].threshold.toFixed(5)} · Test 帳戶標籤`;
+  $('#stats').innerHTML = [['測試帳戶',current.rows.length],['有標記／未標記',format(positives)+' / '+format(current.rows.length-positives)],['相關交易',edges.length],['超過固定門檻',alerts]].map(([label,value]) => `<div class="stat"><span>${label}</span><strong>${typeof value === 'number' ? format(value) : value}</strong></div>`).join('');
+  $('#status').textContent = `2026-11-16 封存 E1 ${setting} · Seed ${seed} · 門檻 ${current.metrics[model].threshold.toFixed(5)} · 測試帳戶標籤`;
   const [[tn, fp], [fn, tp]] = current.metrics[model].confusion_matrix;
   $('#plain-summary').textContent=format(tp+fn)+' 個有標記帳戶中，找到 '+format(tp)+' 個、漏掉 '+format(fn)+' 個，另有 '+format(fp)+' 個誤報。資料來源為所選封存測試集。';
   const pct = n => (100*n).toFixed(2)+'%';
