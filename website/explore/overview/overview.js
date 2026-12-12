@@ -10,9 +10,44 @@ const modelName = {graphsage:'GraphSAGE', xgboost:'XGBoost', rule_based:'規則�
 const mode = new URLSearchParams(location.search).get('mode');
 const performanceOnly = !['errors', 'notes'].includes(mode);
 if (performanceOnly) document.querySelector('h1 + p').textContent = '比較固定門檻下的模型表現、查核量與跨資料測試結果。';
+
+function setupResearchVersions(){
+ if(!performanceOnly){
+   const nav=$('#research-versions');nav.hidden=mode!=='errors';
+   if(mode==='errors'){
+     const button=nav.querySelector('[data-research-version="extension"]');
+     const link=document.createElement('a');
+     const target=new URL('../overview/',location.href);
+     for(const id of ['setting','model','seed']){const value=new URL(location.href).searchParams.get(id);if(value!==null)target.searchParams.set(id,value);}
+     target.searchParams.set('research','extension');
+     link.href=target.href;link.textContent=button.textContent;link.className='research-version-link';button.replaceWith(link);
+     $('#research-version-help').hidden=false;
+     $('#research-version-help').textContent='誤判案例使用 E1 封存結果；補充研究按鈕會開啟另一組研究的資料比較，不會改動目前案例。';
+   }
+   return;
+ }
+ const dashboard=$('#dashboard'),extra=document.createElement('section');extra.id='supplementary-research';extra.className='supplementary-research';
+ for(const element of [$('#external-tests'),$('#temporal-results').closest('.panel'),$('#pattern-results').closest('.panel')])extra.append(element);
+ dashboard.append(extra);
+ $('#research-versions').hidden=false;$('#research-version-help').hidden=false;
+ function select(version){
+   const extension=version==='extension';extra.hidden=!extension;
+   for(const element of [$('#evaluation-controls'),$('#stats'),$('.performance'),$('#plain-summary'),$('#model-details')])element.hidden=extension;
+   $('#status').hidden=extension;
+   $('#research-version-help').textContent=extension?'補充研究：每個區塊使用各自標示的資料與模型設定，不能與 E1 混成同一次結果。':'E1 封存評估：下方指標、查核量與方法比較都使用上方相同設定。';
+   document.querySelector('h1').textContent=extension?'補充研究與資料比較':'模型抓得到多少？';
+   document.querySelector('.eyebrow').textContent=extension?'補充研究 · 2026-11-23':'E1 封存評估 · 2026-11-16';
+   document.querySelector('h1 + p').textContent=extension?'依各項原始紀錄檢查跨資料與時間轉移的限制。':'比較同一組封存測試的表現與有限查核量的效益。';
+   for(const b of document.querySelectorAll('[data-research-version]'))b.setAttribute('aria-pressed',String(b.dataset.researchVersion===version));
+   const u=new URL(location.href);if(extension)u.searchParams.set('research','extension');else{u.searchParams.delete('research');u.hash='';}history.replaceState({},'',u);
+ }
+ for(const b of document.querySelectorAll('[data-research-version]'))b.onclick=()=>select(b.dataset.researchVersion);
+ const u=new URL(location.href);select(u.searchParams.get('research')==='extension'||u.hash==='#external-tests'?'extension':'e1');
+}
+setupResearchVersions();
 const state = {view:mode==='errors'?'fn':mode==='notes'?'queue':'trend', step:1, page:0};
 document.body.dataset.task=mode||'performance';
-if(mode) document.querySelector('h1').textContent=mode==='errors'?'誤判案例':'查核紀錄';
+if(mode){document.querySelector('h1').textContent=mode==='errors'?'誤判案例':'查核紀錄';document.querySelector('h1 + p').textContent=mode==='errors'?'查看模型誤報與漏掉的測試帳戶，再從交易證據核對。':'回顧本裝置的查核草稿與封存研究帳戶紀錄；此處不會自動同步到其他裝置。';}
 for(const kind of ['fp','fn']) $('#case-'+kind).onclick=()=>{state.view=kind;state.page=0;render();};
 function showDrafts(){
  const area=$('#import-notes');area.textContent='此瀏覽器的匯入查核草稿';
@@ -47,6 +82,7 @@ const table = (headers, values) => {
 };
 function populate() {
   const [setting,seed,model] = selection();
+  const currentUrl=new URL(location.href);for(const [k,v] of Object.entries({setting,seed,model}))currentUrl.searchParams.set(k,v);history.replaceState({},'',currentUrl);
   current = evaluation[setting][seed];
   const labels = modelName;
   $('#comparison').replaceChildren(table(['模型','排序表現 AP','前100名命中率','前100名找回比例','F1'], Object.entries(labels).map(([key,name])=>{
@@ -261,7 +297,7 @@ try {
       return [name,aggregate(scores.map(m=>m.pr_auc)),aggregate(scores.map(m=>m.top_k['100'].recall)),aggregate(scores.map(m=>m.f1))];
     })));
   $('#pattern-results').append(table(['帳戶','不同匯入來源','同一時間步最多來源','與重要邊重疊的來源數','依時間前進的三帳戶迴路'],
-    evidence.cases.map(c=>[link(c.account),c.senders,c.peak_same_step,c.overlap,c.cycle.length?c.cycle.join(" → "):"未找到三帳戶迴路"])));
+    evidence.cases.map(c=>[link(c.account),c.senders,c.peak_same_step,c.overlap,c.cycle.length?c.cycle.join(" → "):"未發現依時間前進的三帳戶循環轉帳"])));
 } catch { for(const id of ['temporal-results','pattern-results']) $('#'+id).textContent='補充實驗資料未能載入，請重新整理。'; }
 
 function openTestCase(row){
@@ -273,7 +309,7 @@ function openTestCase(row){
   ];
   const related=edges.filter(([a,b])=>a===id||b===id);
   const examples=related.slice(0,3).map(([a,b,v,t])=>`Step ${t}：#${a} → #${b}，金額 ${v}`);
-  const evidence=[`帳戶相關交易共 ${related.length} 筆`,...examples].join('\n');
+  const evidence=[`帳戶相關交易共 ${related.length} 筆；以下節選前 ${Math.min(3,related.length)} 筆。可到研究過程查看完整交易。`,...examples].join('\n');
   const dialog=$('#test-case');
   dialog.querySelector('h2').textContent='封存研究測試集 · 帳戶 #'+id;
   $('#test-context').textContent=row[pred]===row[1]?'模型判定與帳戶標記一致':row[pred]?'誤報：模型提示，帳戶未標記':'漏掉：模型未提示，帳戶有標記';

@@ -82,17 +82,20 @@ function treeScore(model,raw){
 let model;
 self.onmessage=async({data:{path,payload}})=>{
   try {
+    self.postMessage({progress:'1 / 3 檢查交易與帳戶…'});
     const {nodes,tx,edges,min,max}=organize(payload);
     const bytes=new TextEncoder().encode(JSON.stringify(payload));
     const digest=await crypto.subtle.digest('SHA-256',bytes);
     const audit={accounts:nodes.size,transactions:tx.length,min_step:min,max_step:max,input_sha256:Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join(''),warnings:['資料只在目前瀏覽器內計算。請使用同一期間的完整交易紀錄。']};
     if(path==='validate'){ self.postMessage({value:{audit}});return; }
     if(!model){const r=await fetch('./frozen.json');if(!r.ok) throw Error('模型載入失敗');model=await r.json();}
+    self.postMessage({progress:'2 / 3 計算完整交易脈絡的帳戶特徵…'});
     const raw=new Map(), input=new Map();
     for(const [id,n] of nodes){
       const values=features(id,n,nodes); raw.set(id,values);
       input.set(id,values.map((v,i)=>Math.fround((Math.log1p(v)-model.mean[i])/model.std[i])));
     }
+    self.postMessage({progress:'3 / 3 執行 GraphSAGE 與 XGBoost，建立查核清單…'});
     const hidden=layer(input,nodes,model.weights,'conv1',true);
     const logits=layer(hidden,nodes,model.weights,'conv2',false);
     const {columns,thresholds,version,files}=model.manifest;
