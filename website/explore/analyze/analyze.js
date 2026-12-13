@@ -8,7 +8,7 @@ const caseNotes = new Map();
 let activeFeature = '', sampleSource = false, splitInfo = null;
 const splitName={train:'訓練組',validation:'驗證組',test:'測試組'};
 const splitOf=id=>splitInfo?(splitInfo.test.has(id)?'test':splitInfo.validation.has(id)?'validation':'train'):'';
-let ready=false,txText='',nodeText='',result=null,page=0,selected=null,busy=false,generation=0,detailView='reason',scrollLock=null;
+let lastAudit=null,ready=false,txText='',nodeText='',result=null,page=0,selected=null,busy=false,generation=0,detailView='reason',scrollLock=null;
 const names={in_tx_count:'流入筆數',out_tx_count:'流出筆數',active_step_count:'活躍時間步',mean_interarrival_steps:'平均事件間隔',median_interarrival_steps:'事件間隔中位數',in_degree:'來源帳戶數',out_degree:'去向帳戶數',neighbor_count:'相鄰帳戶數',local_density:'鄰居局部密度',two_hop_neighbor_count:'二階鄰居數'};
 // 帳戶特徵的顯示格式：筆數與個數顯示整數，事件間隔加上單位；模型輸入值不變。
 const intFeatures=new Set(['in_tx_count','out_tx_count','active_step_count','in_degree','out_degree','neighbor_count','two_hop_neighbor_count']);
@@ -27,8 +27,10 @@ function updateAccountNav(){const list=ranked(),i=list.findIndex(r=>r.nodeid===s
 function stepAccount(dir){const list=ranked();if(!list.length)return;const i=list.findIndex(r=>r.nodeid===selected.nodeid);const t=Math.max(0,Math.min(list.length-1,i>=0?i+dir:(dir>0?navIndex:navIndex-1)));selected=list[t];navIndex=t;activeFeature='';page=Math.floor(t/25);renderAccount();renderRows();markCurrentRow(true);$('#account-title').focus?.();rememberAnalysis();}
 function showError(message){$('#error').textContent=message;$('#error').hidden=false}
 function clearError(){$('#error').hidden=true;$('#error').textContent=''}
-function step(name){for(const n of ['upload','validate','result'])$('#step-'+n).toggleAttribute('aria-current',n===name);$('#input-view').hidden=name!=='upload';$('#validation-view').hidden=name!=='validate';$('#results-view').hidden=name!=='result'}
-function setBusy(value){busy=value;$('#validate').disabled=value||!ready||!txText;$('#predict').disabled=value||!$('#confirm-snapshot').checked;$('#validate').textContent=value?'正在分析…':'開始分析';$('#predict').textContent=value?'正在建立特徵與執行模型…':'載入固定模型並分析';for(const id of ['transactions','nodes','sample','clear'])$('#'+id).disabled=value}
+// 步驟列可點選：01 隨時可回；02 需已完成檢查；03 需已有分析結果。回到前面的步驟不會清除結果，可再按 03 回來。
+function updateStepButtons(){$('#step-upload').disabled=busy;$('#step-validate').disabled=busy||!(lastAudit&&txText);$('#step-result').disabled=busy||!result;}
+function step(name){for(const n of ['upload','validate','result']){const b=$('#step-'+n);if(n===name)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')}updateStepButtons();$('#input-view').hidden=name!=='upload';$('#validation-view').hidden=name!=='validate';$('#results-view').hidden=name!=='result'}
+function setBusy(value){busy=value;if($('#step-upload'))updateStepButtons();$('#validate').disabled=value||!ready||!txText;$('#predict').disabled=value||!$('#confirm-snapshot').checked;$('#validate').textContent=value?'正在分析…':'開始分析';$('#predict').textContent=value?'正在建立特徵與執行模型…':'載入固定模型並分析';for(const id of ['transactions','nodes','sample','clear'])$('#'+id).disabled=value}
 let browserMode = true;
 let activeWorker=null, pendingReject=null, operation=0, requestController=null;
 function progress(message){$('#analysis-progress').hidden=false;$('#analysis-progress-text').textContent=message;}
@@ -50,9 +52,10 @@ function deviceRequest(path,payload){
 }
 async function api(path,payload){if(browserMode)return deviceRequest(path,payload);requestController=new AbortController();const r=await fetch('/api/'+path,{signal:requestController.signal,method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const type=r.headers.get('content-type')||'';if(!type.includes('application/json'))throw Error('目前是靜態網站，請開啟 8521 的本機推論服務。');const value=await r.json();if(!r.ok)throw Error(value.error||'分析失敗，沒有產生結果。');return value}
 function payload(){return {transactions_csv:txText,nodes_csv:nodeText}}
-function invalidate(){if($('#account-dialog').open)$('#account-dialog').close();caseNotes.clear();reviewMap=null;clearSession().catch(()=>{});$('#origin').value='unknown';generation++;result=null;$('#confirm-snapshot').checked=false;$('#predict').disabled=true;clearError();step('upload');$('#file-summary').textContent=txText?'交易 CSV 已載入，按「開始分析」。':'尚未匯入資料。';setBusy(false)}
+function invalidate(){lastAudit=null;if($('#account-dialog').open)$('#account-dialog').close();caseNotes.clear();reviewMap=null;clearSession().catch(()=>{});$('#origin').value='unknown';generation++;result=null;$('#confirm-snapshot').checked=false;$('#predict').disabled=true;clearError();step('upload');$('#file-summary').textContent=txText?'交易 CSV 已載入，按「開始分析」。':'尚未匯入資料。';setBusy(false)}
 async function readFile(id){
- if(id==='transactions'){sampleSource=false;splitInfo=null;$('#mapping').hidden=true;txText='';}else{nodeText='';sampleSource=false;splitInfo=null;}
+ // 換交易檔時，若帳戶清單不是使用者自己選的檔案（例如先前範例資料的 20,000 帳戶），一併清掉，避免沿用到新資料。
+ if(id==='transactions'){sampleSource=false;splitInfo=null;$('#mapping').hidden=true;txText='';if(!$('#nodes').files.length)nodeText='';}else{nodeText='';sampleSource=false;splitInfo=null;}
  invalidate();const own=generation;const file=$('#'+id).files[0];if(!file)return;
  if(file.size>7.5*1024*1024){showError('單一檔案最多 7.5 MiB；請縮小檔案後重試。');return;}
  setBusy(true);progress('讀取檔案與配對欄位…');
@@ -138,7 +141,6 @@ function prepareMapping(text){
   }
   controls.forEach(c=>c.onchange=apply);apply();
 }
-let lastAudit;
 function fitMessage() {
   const source = $('#origin').value;
   const notes = [source === 'simulation'
@@ -196,8 +198,10 @@ function presentFinding() {
   const a = lastAudit;
   $('#result-fit').textContent = (a ? `已自動檢查：${a.accounts.toLocaleString()} 個帳戶、${a.transactions.toLocaleString()} 筆交易、時間步 ${a.min_step}–${a.max_step}。` + (a.warnings.length ? '注意：' + a.warnings.map(w => w.replace(/[。.]$/, '')).join('；') + '。' : '') : '') + fitMessage();
 }
-const validateData=async()=>{const own=operation;clearError();setBusy(true);try{const data=await api('validate',payload());if(own!==operation)return;const a=data.audit;lastAudit=a;updateFit();$('#audit').innerHTML=`<div class="stats"><div class="stat"><span>帳戶</span><strong>${a.accounts.toLocaleString()}</strong></div><div class="stat"><span>交易</span><strong>${a.transactions.toLocaleString()}</strong></div><div class="stat"><span>交易時間步</span><strong>${a.min_step}–${a.max_step}</strong></div></div><ul class="auditlist">${a.warnings.map(w=>`<li>${esc(w)}</li>`).join('')}</ul><details><summary>核對檔案指紋</summary><code>${a.input_sha256}</code></details>`;$('#confirm-snapshot').checked=false;step('validate')}catch(e){if(e.name!=='AbortError'&&own===operation)showError(e.message);}finally{if(own===operation){setBusy(false);$('#analysis-progress').hidden=true;}}};
+function renderAudit(a){$('#audit').innerHTML=`<div class="stats"><div class="stat"><span>帳戶</span><strong>${a.accounts.toLocaleString()}</strong></div><div class="stat"><span>交易</span><strong>${a.transactions.toLocaleString()}</strong></div><div class="stat"><span>交易時間步</span><strong>${a.min_step}–${a.max_step}</strong></div></div><ul class="auditlist">${a.warnings.map(w=>`<li>${esc(w)}</li>`).join('')}</ul><details><summary>核對檔案指紋</summary><code>${a.input_sha256}</code></details>`}
+const validateData=async()=>{const own=operation;clearError();setBusy(true);try{const data=await api('validate',payload());if(own!==operation)return;const a=data.audit;lastAudit=a;updateFit();renderAudit(a);$('#confirm-snapshot').checked=false;step('validate')}catch(e){if(e.name!=='AbortError'&&own===operation)showError(e.message);}finally{if(own===operation){setBusy(false);$('#analysis-progress').hidden=true;}}};
 $('#confirm-snapshot').onchange=()=>$('#predict').disabled=busy||!$('#confirm-snapshot').checked;
+for(const b of document.querySelectorAll('.steps [data-step]'))b.onclick=()=>{if(b.disabled)return;clearError();step(b.dataset.step);if(b.dataset.step==='validate')$('#predict').disabled=busy||!$('#confirm-snapshot').checked;$('.steps').scrollIntoView({block:'nearest'});};
 $('#predict').onclick=async()=>{if(!$('#confirm-snapshot').checked||busy)return;const own=operation;clearError();setBusy(true);progress('2 / 3 計算帳戶特徵並執行兩個模型…');try{const value=await api('predict',payload());if(own!==operation)return;result=value;page=0;presentFinding();$('#model-version').textContent=versionLabel(result.version);updateResultStats();renderRows();step('result');await rememberAnalysis();}catch(e){if(e.name!=='AbortError'&&own===operation)showError(e.message);}finally{if(own===operation){setBusy(false);$('#analysis-progress').hidden=true;}}};
 function updateResultStats(){$('#result-stats').innerHTML=[[splitInfo?'測試組帳戶':'本次分析帳戶',scopeRows().length],['高優先：兩個模型都提示',scopeRows().filter(r=>level(r)===2).length],['中優先：一個模型提示',scopeRows().filter(r=>level(r)===1).length]].map(([label,v])=>`<div class="stat"><span>${label}</span><strong>${v.toLocaleString()}</strong></div>`).join('');}
 async function runAnalysis(){if(busy||!ready||!txText)return false;const own=++operation;progress('1 / 3 檢查 CSV、帳戶清單與觀測範圍…');await validateData();if(own!==operation||$('#validation-view').hidden)return false;if(!sampleSource){$('#analysis-progress').hidden=true;return false;}$('#confirm-snapshot').checked=true;await $('#predict').onclick();return !$('#results-view').hidden}
@@ -250,7 +254,7 @@ $('#export-receipt').onclick=()=>{if(!result)return;download(JSON.stringify({cre
    const saved=await restoreSession();
    if(saved?.format===1&&saved.result?.rows){
      ({result,txText,nodeText,sampleSource,splitInfo,lastAudit}=saved);
-     $('#origin').value=saved.origin||'unknown';presentFinding();
+     $('#origin').value=saved.origin||'unknown';if(lastAudit){renderAudit(lastAudit);updateFit();$('#confirm-snapshot').checked=true;}presentFinding();
      for(const [id,value] of Object.entries(saved.controls||{}))if($('#'+id))$('#'+id).value=value;
      page=saved.page||0;$('#model-version').textContent=versionLabel(result.version);updateResultStats();renderRows();step('result');
      recoveryNotice('已恢復本分頁的分析與篩選。資料僅保存在此裝置，24 小時後到期；「清除本次資料」會立即移除。');

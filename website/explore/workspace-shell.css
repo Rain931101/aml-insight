@@ -47,7 +47,7 @@ body[data-desk] :is(.panel,.tile,#lab-main,.rail) {border:1px solid #deddd5;bord
 [data-desk=analyze] .headline {margin-bottom:16px}
 [data-desk=analyze] .boundary {background:#e5eadc;border-radius:24px;padding:7px 16px}
 [data-desk=analyze] .steps {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:0;gap:8px;background:none;border:0}
-[data-desk=analyze] .steps span {background:#e9e8df;color:#52534d;border-radius:14px;padding:12px}
+[data-desk=analyze] .steps :is(span,button) {background:#e9e8df;color:#52534d;border-radius:14px;padding:12px}
 [data-desk=analyze] .steps [aria-current] {background:#ced9c0;color:#262724;font-weight:700}
 [data-desk=analyze] #input-view .panel {border-radius:20px;background:white}
 [data-desk=analyze] #input-view .guide {background:#edeafa}

@@ -43,3 +43,8 @@
 #results-view.with-case .results-table th,#results-view.with-case .results-table td{padding-left:8px;padding-right:8px}
 .version-note{margin:4px 0 8px;padding:6px 10px;border-left:3px solid #c9a227;background:#fbf6e3;color:#4b4a3a;font-size:13px;border-radius:4px}
 .analysis .controls #search{display:block;margin:6px 0 0;height:48px}
+/* 2026-12-13：步驟列改為按鈕，可回到前面的步驟。 */
+.steps button{font:inherit;border:0;text-align:center;cursor:pointer;transition:background-color .15s ease}
+.steps button:not([aria-current]):not(:disabled):hover{background:#dfe6d6}
+.steps button:disabled{cursor:not-allowed;opacity:.55}
+.steps button:focus-visible{outline:3px solid #3f6212;outline-offset:2px}
