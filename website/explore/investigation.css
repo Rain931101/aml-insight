@@ -9,3 +9,21 @@ body.workbench :is(.panel,.resulthead),body[data-desk] .panel{border-color:#d4df
 body.workbench .controls select,body[data-desk] .controls select{border-color:#aabeb1}
 body.workbench :is(.headline,.workbench-main>h1),body[data-desk] .workspace-title{color:#19332a}
 #review-controls button[aria-pressed=true]{background:#214b3b;color:white}
+
+/* 全站關閉鈕：統一為 40px 淺綠圓圈，叉叉用兩條線畫在正中央（不依賴字型的 × 字形位置）。
+   名詞小幫手、誤判案例的案例視窗、案例往來圖、開始分析的帳戶視窗、研究過程的筆記與資料來源視窗。 */
+:is(.helper-close,.case-close,.dialoghead>.close,#close-account,dialog header>button[data-close][aria-label^="關閉"]){
+  position:relative!important;display:inline-block!important;flex:none!important;box-sizing:border-box!important;
+  width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;
+  padding:0!important;border:0!important;border-radius:50%!important;
+  background:#eef3e8!important;color:#304724!important;
+  font-size:0!important;line-height:0!important;cursor:pointer
+}
+:is(.helper-close,.case-close,.dialoghead>.close,#close-account,dialog header>button[data-close][aria-label^="關閉"])::before,
+:is(.helper-close,.case-close,.dialoghead>.close,#close-account,dialog header>button[data-close][aria-label^="關閉"])::after{
+  content:"";position:absolute;left:50%;top:50%;width:16px;height:2px;border-radius:1px;background:currentColor;
+  transform:translate(-50%,-50%) rotate(45deg)
+}
+:is(.helper-close,.case-close,.dialoghead>.close,#close-account,dialog header>button[data-close][aria-label^="關閉"])::after{transform:translate(-50%,-50%) rotate(-45deg)}
+:is(.helper-close,.case-close,.dialoghead>.close,#close-account,dialog header>button[data-close][aria-label^="關閉"]):hover{background:#dfe8d4!important}
+:is(.helper-close,.case-close,.dialoghead>.close,#close-account,dialog header>button[data-close][aria-label^="關閉"]):focus-visible{outline:2px solid #304724;outline-offset:2px}
