@@ -25,8 +25,8 @@ function setupResearchVersions(){
    const extension=version==='extension';extra.hidden=!extension;
    for(const element of [$('#evaluation-controls'),$('#stats'),$('.performance'),$('#plain-summary'),$('#model-details')])element.hidden=extension;
    $('#status').hidden=extension;
-   $('#research-version-help').textContent=extension?'探索性補強：每個區塊使用各自標示的資料與模型設定，不能與 E1 混成同一次結果。':'E1 封存評估：下方指標、查核量與方法比較都使用上方相同設定。';
-   document.querySelector('h1').textContent=extension?'探索性補強與資料比較':'模型抓得到多少？';
+   $('#research-version-help').textContent=extension?'延伸研究（探索性補強，2026-11-23 之後）：每個區塊使用各自標示的資料與模型設定，不能與主要結果混成同一次結果。':'主要結果（E1 定稿，2026-11-16 封存）：下方指標、查核量與方法比較都使用上方相同設定。';
+   document.querySelector('h1').textContent=extension?'延伸研究':'模型抓得到多少？';
    document.querySelector('h1 + p').textContent=extension?'依各項原始紀錄檢查跨資料與時間轉移的限制。':'比較同一組封存測試的表現與有限查核量的效益。';
    for(const b of document.querySelectorAll('[data-research-version]'))b.setAttribute('aria-pressed',String(b.dataset.researchVersion===version));
    const u=new URL(location.href);if(extension)u.searchParams.set('research','extension');else{u.searchParams.delete('research');u.hash='';}history.replaceState({},'',u);
