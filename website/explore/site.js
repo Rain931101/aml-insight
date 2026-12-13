@@ -53,11 +53,6 @@ sourceLink.target = '_blank';
 sourceLink.rel = 'noopener noreferrer';
 sourceLink.textContent = 'GitHub 研究原始碼 ↗';
 nav.append(sourceLink);
-const downloadLink = document.createElement('a');
-downloadLink.href = new URL('website-source.zip', root).href;
-downloadLink.setAttribute('download', '');
-downloadLink.textContent = '下載網站原始碼';
-nav.append(downloadLink);
 
 // One glossary for the whole site, so every page uses the same words.
 const glossaryTerms = [
