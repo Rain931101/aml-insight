@@ -48,3 +48,6 @@
 .steps button:not([aria-current]):not(:disabled):hover{background:#dfe6d6}
 .steps button:disabled{cursor:not-allowed;opacity:.55}
 .steps button:focus-visible{outline:3px solid #3f6212;outline-offset:2px}
+/* 2026-12-14：帳戶面板底部留空，捲到最下面時內容不會被右下角的「名詞小幫手」按鈕蓋住。 */
+#results-view.with-case #account-dialog[open]{padding-bottom:84px}
+#account-dialog:modal{padding-bottom:76px}

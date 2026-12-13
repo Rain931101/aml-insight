@@ -161,3 +161,7 @@
 #stage-content .twocol:has(> .panel > .metricgrid) {
   padding-block-start: 16px;
 }
+
+/* 2026-12-14：右下角固定「名詞小幫手」按鈕，底部列右側留空，避免蓋住「下一步」。 */
+.stagefooter{padding-right:80px}
+@media (max-width:600px){.stagefooter{padding-right:68px}}
