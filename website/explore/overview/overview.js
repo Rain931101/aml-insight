@@ -323,7 +323,7 @@ $('#export').onclick=()=>{
 const read = async url => {const r=await fetch(url);if(!r.ok)throw Error();return r.json();};
 try {
   [evaluation,network]=await Promise.all([read('../lab/evaluation.json'),read('../network.json')]);
-  for(let i=1;i<=149;i++) $('#step').add(new Option(`Step ${i}`,i));
+  for(let i=1;i<=149;i++) $('#step').add(new Option(`時間步 ${i}`,i));
   const params = new URLSearchParams(location.search);
   for (const id of ['setting', 'seed', 'model']) {
     const select = $('#'+id);
