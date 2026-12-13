@@ -61,8 +61,8 @@ async function readFile(id){
        }
      }catch{/* Custom uploads remain usable when optional research recognition is unavailable. */}
    }else{nodeText=text;invalidate();}
-   $('#file-summary').textContent='已讀取 '+file.name+(sampleSource?'，已核對為完整研究交易並補齊 20,000 帳戶；分析後預設顯示測試組帳戶。':'。可補上帳戶 CSV、檢查欄位。')+' 按「開始分析」繼續。';
- }catch(error){showError(error.message+' · 請確認檔案為 UTF-8 CSV。');}
+   $('#file-summary').textContent='已讀取 '+file.name+(sampleSource?'，已核對為完整研究交易並補齊 20,000 帳戶；分析後預設顯示測試組帳戶。':'。可補上帳戶 CSV、檢查欄位。')+(txText?' 按「開始分析」繼續。':' 請先在下方完成欄位配對，再按「開始分析」。');
+ }catch(error){showError(error.message+(error.plain?'':' · 請確認檔案為 UTF-8 CSV。'));}
  finally{setBusy(false);$('#analysis-progress').hidden=true;}
 }
 $('#transactions').onchange=()=>readFile('transactions');$('#nodes').onchange=()=>readFile('nodes');
@@ -90,6 +90,12 @@ function reset(){operation++;clearSession().catch(()=>{});$('#recovery-notice').
 $('#clear').onclick=reset;$('#clear-results').onclick=reset;$('#restart').onclick=reset;$('#back-input').onclick=()=>{step('upload');$('#confirm-snapshot').checked=false;$('#predict').disabled=true;clearError()};
 function prepareMapping(text){
   const [headers,...rows]=readCsvRows(text);
+  if(headers.length<4){
+    // 欄數不足時無法配對四個必要欄位：清掉舊資料並直接說明原因。
+    txText='';sampleSource=false;splitInfo=null;$('#mapping').replaceChildren();$('#mapping').hidden=true;invalidate();
+    $('#file-summary').textContent='尚未匯入可用的交易 CSV。';
+    const error=Error(`這個檔案只有 ${headers.length} 欄；交易 CSV 需要至少 4 欄：轉出帳戶、收款帳戶、金額、時間步。請換一個檔案，或按「下載格式範本」對照。`);error.plain=true;throw error;
+  }
   if(new Set(headers).size!==headers.length) throw Error('欄位名稱重複，請先替每一欄設定唯一名稱。');
   const fields=[['sourceNodeId','轉出帳戶','付款人'],['targetNodeId','收款帳戶','收款人'],['value','金額','交易金額'],['time','時間步','交易時間步']];
   // Common header names for each field (compared after lower-casing and turning spaces/hyphens into _).
