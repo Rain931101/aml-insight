@@ -66,3 +66,6 @@ body[data-desk] {--paper:#f5f4ee;--ink:#282925;--line:#deddd5;--lime:#f4db75;--p
   [data-desk=lab] .railfoot p {margin:0}
   [data-desk=lab] #lab-main {overflow:visible;scrollbar-gutter:auto;padding:14px}
 }
+
+/* 03 研究筆記 card removed: the external-data card fills the last row */
+@media (min-width:900px){[data-desk="network"] .board>.cardexternal{grid-column:1/-1}}

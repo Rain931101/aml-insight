@@ -50,3 +50,18 @@
 #supplementary-research{grid-column:1/-1;min-width:0;display:grid;gap:16px}#research-versions button[aria-pressed=true]{background:#263b2e;color:white}#research-versions button{min-height:44px}#dashboard [hidden],#evaluation-controls[hidden]{display:none!important}
 
 #research-versions[hidden],#research-version-help[hidden]{display:none!important}#research-versions .research-version-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;background:#eee;color:#262725;text-decoration:none;font:inherit;text-align:center}#research-versions .research-version-link:focus-visible{outline:3px solid #7354a4;outline-offset:3px}
+
+/* 查核紀錄: only the user's own review table; research blocks belong to 模型準確度 and 誤判案例 */
+body[data-task=notes] .workbench-main>.eyebrow,body[data-task=notes] :is(#research-versions,#research-version-help,#evaluation-controls,#status){display:none!important}
+body[data-task=notes] #dashboard{display:block!important}
+body[data-task=notes] #dashboard>:not(#import-notes){display:none!important}
+body[data-task=notes] .evidence-layout>:not(#dashboard){display:none!important}
+#import-notes .panelhead{display:flex;justify-content:space-between;align-items:center;gap:1rem}
+#import-notes .review-counts{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1rem;margin:.5rem 0 1rem}
+#import-notes .review-counts select{margin-left:.35rem}
+#import-notes .review-table td{vertical-align:top}
+#import-notes .review-evidence{white-space:pre-line;font-size:.875rem}
+#import-notes .review-state{font-weight:650;white-space:nowrap}
+#import-notes .review-1{color:#3f6b1f}
+#import-notes .review-2{color:#9a5b00}
+#import-notes .review-empty,#import-notes .review-foot{color:var(--muted,#66665e);line-height:1.7}

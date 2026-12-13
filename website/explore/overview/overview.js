@@ -47,17 +47,66 @@ function setupResearchVersions(){
 setupResearchVersions();
 const state = {view:mode==='errors'?'fn':mode==='notes'?'queue':'trend', step:1, page:0};
 document.body.dataset.task=mode||'performance';
-if(mode){document.querySelector('h1').textContent=mode==='errors'?'誤判案例':'查核紀錄';document.querySelector('h1 + p').textContent=mode==='errors'?'查看模型誤報與漏掉的測試帳戶，再從交易證據核對。':'回顧本裝置的查核草稿與封存研究帳戶紀錄；此處不會自動同步到其他裝置。';}
+if(mode){document.querySelector('h1').textContent=mode==='errors'?'誤判案例':'查核紀錄';document.querySelector('h1 + p').textContent=mode==='errors'?'查看模型誤報與漏掉的測試帳戶，再從交易證據核對。':'你在「查核清單」看過的帳戶都會列在這裡：查核狀態、備註與引用的交易。';}
 for(const kind of ['fp','fn']) $('#case-'+kind).onclick=()=>{state.view=kind;state.page=0;render();};
-function showDrafts(){
- const area=$('#import-notes');area.textContent='此瀏覽器的匯入查核草稿';
- try {for(const key of Object.keys(localStorage).filter(k=>k.startsWith('aml-case/'))){
-   const draft=JSON.parse(localStorage.getItem(key)),line=document.createElement('p');
-   line.textContent='#'+key.split('/').at(-1)+' · '+[draft.status,draft.note,draft.evidence].filter(Boolean).join(' · ');area.append(line);
- }}catch{}
- if(!area.children.length)area.append(' · 目前沒有草稿');
+// 查核紀錄: every account the user reviewed on 查核清單 (saved in this browser as aml-case/<sha>/<version>/<id>).
+const reviewStates=['待查','已查看','需補資料'];
+function readDrafts(){
+ const list=[];
+ for(const key of Object.keys(localStorage).filter(k=>k.startsWith('aml-case/'))){
+   let draft;try{draft=JSON.parse(localStorage.getItem(key));}catch{continue}
+   if(!draft||typeof draft!=='object')continue;
+   const parts=key.split('/');
+   list.push({key,account:parts.at(-1),sha:parts[1]||'',version:parts.slice(2,-1).join('/'),status:draft.status||'待查',note:draft.note||'',evidence:draft.evidence||'',source:draft.source||'',updated:draft.updated||''});
+ }
+ return list.sort((a,b)=>(b.updated||'').localeCompare(a.updated||'')||Number(a.account)-Number(b.account));
 }
-if(mode==='notes'){showDrafts();window.addEventListener('storage',showDrafts);}
+function cell(text,className){const td=document.createElement('td');td.textContent=text;if(className)td.className=className;return td;}
+function showDrafts(){
+ const area=$('#import-notes');area.replaceChildren();
+ const all=readDrafts(),filter=area.dataset.filter||'';
+ const head=document.createElement('div');head.className='panelhead';
+ const title=document.createElement('h2');title.textContent='我查過的帳戶';head.append(title);
+ const back=document.createElement('a');back.href='../analyze/?ui=workspace4';back.className='review-back';back.textContent='回到查核清單';head.append(back);
+ area.append(head);
+ if(!all.length){
+   const empty=document.createElement('p');empty.className='review-empty';
+   empty.textContent='還沒有查核紀錄。到「查核清單」打開帳戶，設定查核狀態、寫備註或引用交易後，就會出現在這裡。';
+   area.append(empty);return;
+ }
+ const counts=document.createElement('div');counts.className='review-counts';
+ const select=document.createElement('select');select.id='review-status-filter';select.setAttribute('aria-label','依查核狀態篩選');
+ select.add(new Option('全部狀態（'+all.length+'）',''));
+ for(const s of reviewStates){const n=all.filter(d=>d.status===s).length;select.add(new Option(s+'（'+n+'）',s));}
+ select.value=filter;select.onchange=()=>{area.dataset.filter=select.value;showDrafts();};
+ const label=document.createElement('label');label.textContent='查核狀態 ';label.append(select);counts.append(label);
+ const exportBtn=document.createElement('button');exportBtn.className='outline';exportBtn.textContent='匯出查核紀錄 CSV';
+ exportBtn.onclick=()=>{
+   const q=v=>'"'+String(v).replaceAll('"','""')+'"';
+   const rows=[['account','data','data_sha256','model_version','status','note','evidence','updated'],...all.map(d=>[d.account,d.source,d.sha,d.version,d.status,d.note,d.evidence,d.updated])];
+   const blob=new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv;charset=utf-8'});
+   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='aml-review-records.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+ };
+ const clearBtn=document.createElement('button');clearBtn.className='textbutton';clearBtn.textContent='清除全部紀錄';
+ clearBtn.onclick=()=>{if(!confirm('要刪除這個瀏覽器裡全部 '+all.length+' 筆查核紀錄嗎？刪除後無法復原。'))return;for(const d of all)localStorage.removeItem(d.key);showDrafts();};
+ counts.append(exportBtn,clearBtn);area.append(counts);
+ const rows=filter?all.filter(d=>d.status===filter):all;
+ const wrap=document.createElement('div');wrap.className='tablewrap';
+ const table=document.createElement('table');table.className='review-table';
+ table.innerHTML='<thead><tr><th>帳戶</th><th>資料</th><th>查核狀態</th><th>備註</th><th>引用的交易</th><th>最後更新</th><th>操作</th></tr></thead>';
+ const body=document.createElement('tbody');
+ for(const d of rows){
+   const tr=document.createElement('tr');
+   tr.append(cell('#'+d.account),cell(d.source||('資料指紋 '+d.sha.slice(0,8))),cell(d.status,'review-state review-'+reviewStates.indexOf(d.status)),cell(d.note||'—'),cell(d.evidence||'—','review-evidence'),cell(d.updated?new Date(d.updated).toLocaleString('zh-TW',{hour12:false}):'—'));
+   const action=document.createElement('td');const del=document.createElement('button');del.className='textbutton';del.textContent='刪除';del.setAttribute('aria-label','刪除帳戶 #'+d.account+' 的查核紀錄');
+   del.onclick=()=>{if(!confirm('要刪除帳戶 #'+d.account+' 的查核紀錄嗎？'))return;localStorage.removeItem(d.key);showDrafts();};
+   action.append(del);tr.append(action);body.append(tr);
+ }
+ if(!rows.length)body.innerHTML='<tr><td colspan="7">沒有符合這個狀態的帳戶。</td></tr>';
+ table.append(body);wrap.append(table);area.append(wrap);
+ const note=document.createElement('p');note.className='review-foot';note.textContent='紀錄只存在這個瀏覽器，不會上傳或同步到其他裝置；要修改備註請回到查核清單打開該帳戶。換電腦或清除瀏覽器資料前，請先匯出。';area.append(note);
+}
+if(mode==='notes'){$('#dashboard').hidden=false;showDrafts();window.addEventListener('storage',showDrafts);}
 const pageSize = 20;
 let evaluation, network, current, edges, bins;
 let notes = {};
