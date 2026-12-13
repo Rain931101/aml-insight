@@ -134,7 +134,7 @@ function populate() {
   const currentUrl=new URL(location.href);for(const [k,v] of Object.entries({setting,seed,model}))currentUrl.searchParams.set(k,v);history.replaceState({},'',currentUrl);
   current = evaluation[setting][seed];
   const labels = modelName;
-  $('#comparison').replaceChildren(table(['模型','排序表現 AP','前100名命中率','前100名找回比例','F1'], Object.entries(labels).map(([key,name])=>{
+  $('#comparison').replaceChildren(table(['模型','AP（平均精確度）','前 100 名精確率','前 100 名召回率','F1'], Object.entries(labels).map(([key,name])=>{
     const m=current.metrics[key],k=m.top_k['100'];
     return [name,m.pr_auc.toFixed(4),(100*k.precision).toFixed(1)+'%',(100*k.recall).toFixed(1)+'%',m.f1.toFixed(4)];
   })));
@@ -143,16 +143,16 @@ function populate() {
   bins = timeline(edges);
   const positives = current.rows.filter(row => row[1] === 1).length;
   const alerts = current.rows.filter(row => row[columns[model][1]] === 1).length;
-  $('#stats').innerHTML = [['測試帳戶',current.rows.length],['有標記／未標記',format(positives)+' / '+format(current.rows.length-positives)],['相關交易',edges.length],['超過固定門檻',alerts]].map(([label,value]) => `<div class="stat"><span>${label}</span><strong>${typeof value === 'number' ? format(value) : value}</strong></div>`).join('');
-  $('#status').textContent = `2026-11-16 封存 E1 ${setting} · Seed ${seed} · 門檻 ${current.metrics[model].threshold.toFixed(5)} · 測試帳戶標籤`;
+  $('#stats').innerHTML = [['測試帳戶',current.rows.length],['有標記／未標記',format(positives)+' / '+format(current.rows.length-positives)],['相關交易',edges.length],['提示帳戶',alerts]].map(([label,value]) => `<div class="stat"><span>${label}</span><strong>${typeof value === 'number' ? format(value) : value}</strong></div>`).join('');
+  $('#status').textContent = `2026-11-16 封存 E1 ${setting} · seed ${seed} · 門檻 ${current.metrics[model].threshold.toFixed(5)} · 測試帳戶標記`;
   const [[tn, fp], [fn, tp]] = current.metrics[model].confusion_matrix;
-  $('#plain-summary').textContent=format(tp+fn)+' 個有標記帳戶中，找到 '+format(tp)+' 個、漏掉 '+format(fn)+' 個，另有 '+format(fp)+' 個誤報。資料來源為所選封存測試集。';
+  $('#plain-summary').textContent=format(tp+fn)+' 個有標記帳戶中，找到 '+format(tp)+' 個、漏掉 '+format(fn)+' 個，另有 '+format(fp)+' 個誤報。資料來源為所選封存測試組。';
   const pct = n => (100*n).toFixed(2)+'%';
   const performance = [
     ['整體正確率', pct((tp+tn)/current.rows.length)],
     ['找到標記帳戶的比例（召回率）', pct(tp/(tp+fn))],
     ['誤報帳戶', format(fp)],
-    ['漏掉的標記帳戶', format(fn)],
+    ['漏掉的有標記帳戶', format(fn)],
   ];
   $('#performance').innerHTML = performance.map(([label,value]) =>
     `<div><span>${label}</span><strong>${value}</strong></div>`).join('');
@@ -168,12 +168,12 @@ function populate() {
   const recallCard = $('#performance').children[1];
   recallCard.classList.add('recall-card');
   recallCard.style.setProperty('--recall', (100 * recall) + '%');
-  $('#benchmark').textContent = `如果一律判成正常，整體正確率也有 ${pct(1-positives/current.rows.length)}，但會漏掉所有 ${format(positives)} 個標記帳戶。`;
+  $('#benchmark').textContent = `如果模型一個帳戶都不提示，整體正確率也有 ${pct(1-positives/current.rows.length)}，但會漏掉全部 ${format(positives)} 個有標記帳戶。`;
   const sorted=[...current.rows].sort((a,b)=>b[columns[model][0]]-a[columns[model][0]]||a[0]-b[0]);
   function updateBudget(){
     state.budgetRows=sorted.slice(0,Number($('#budget').value));
     const found=state.budgetRows.filter(r=>r[1]===1).length;
-    $('#budget-result').textContent='依分數查前 '+state.budgetRows.length+' 戶，可找到 '+found+' 個有標記帳戶，還有 '+(positives-found)+' 戶未納入。';
+    $('#budget-result').textContent='依模型分數查前 '+state.budgetRows.length+' 戶，可找到 '+found+' 個有標記帳戶，還有 '+(positives-found)+' 戶未納入。';
   }
   updateBudget();$('#budget').onchange=()=>{updateBudget();state.page=0;render();};
   function review(kind){state.view=kind;state.page=0;render();$('#review-title').focus();}
@@ -183,11 +183,11 @@ function populate() {
     const b=document.createElement('button');b.className='outline';b.textContent=label+' '+n+' 戶';b.onclick=()=>review(kind);return b;
   }));
   }
-  const source=$('#run-source');source.textContent='封存研究測試集 · E1 '+setting+' · Seed '+seed+' · '+model+' ';
+  const source=$('#run-source');source.textContent='封存研究測試組 · E1 '+setting+' · seed '+seed+' · '+modelName[model]+' ';
   const inspect=document.createElement('button');inspect.className='outline';inspect.textContent='查看這次訓練與選參紀錄';source.append(inspect);
   inspect.id='inspect-run';inspect.onclick=async()=>{const area=$('#run-detail');area.textContent='讀取中…';
     try{const response=await fetch('./run-records.json');if(!response.ok)throw Error();const run=(await response.json())[setting+'-'+seed];if(selection().join()!==[setting,seed,model].join())return;
-    area.textContent=run.source+' · '+modelName[model]+' · '+(model==='xgboost'?'依驗證集 AP 選取，採用 '+run.selection.best_params.n_estimators+' 棵樹。':model==='rule_based'?'依固定規則產生排序。':'依驗證表現從 '+run.graphsage.training_config.epochs+' 輪選取第 '+run.graphsage.training_config.selected_epoch+' 輪。選取依據：'+run.graphsage.training_config.selection);
+    area.textContent=run.source+' · '+modelName[model]+' · '+(model==='xgboost'?'依驗證組 AP 選取，採用 '+run.selection.best_params.n_estimators+' 棵樹。':model==='rule_based'?'依固定規則產生排序。':'依驗證表現從 '+run.graphsage.training_config.epochs+' 輪選取第 '+run.graphsage.training_config.selected_epoch+' 輪。選取依據：'+run.graphsage.training_config.selection);
     const exportBtn=document.createElement('button');exportBtn.textContent='下載此實驗紀錄';exportBtn.className='outline';exportBtn.onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(run,null,2)],{type:'application/json'}));const l=document.createElement('a');l.href=u;l.download=run.source+'.json';l.click();setTimeout(()=>URL.revokeObjectURL(u),2000);};area.append(exportBtn);
     }catch{area.textContent='紀錄讀取失敗，請再試一次。';}};
   $('#run-detail').replaceChildren();
@@ -259,7 +259,7 @@ function reviewEmpty(){
     const [setting,seed,model]=group.split('/');
     if(!evaluation[setting]?.[seed] || !columns[model]) continue;
     const button=document.createElement('button');
-    button.className='outline';button.textContent='查看 '+setting+' · Seed '+seed+' · '+model;
+    button.className='outline';button.textContent='查看 '+setting+' · seed '+seed+' · '+modelName[model];
     button.onclick=()=>{for(const [id,value] of Object.entries({setting,seed,model})) $('#'+id).value=value;populate();};
     panel.append(document.createElement('br'),button);
   }
@@ -286,7 +286,7 @@ function render() {
   state.page=Math.min(state.page,pages-1);
   $('#review-title').textContent=({budget:'依查核量排序的帳戶',tp:'提示且有標記的帳戶',queue:'我的檢視清單',fp:'誤報案例：模型提示、帳戶未標記',fn:'漏掉案例：模型未提示、帳戶有標記'})[state.view]||'門檻提示清單';
   const [score]=columns[selection()[2]];
-  $('#rows').replaceChildren(all.length ? table(['帳戶','分數','檢視狀態','證據與備註','操作'],all.slice(state.page*pageSize,(state.page+1)*pageSize).map(row=>{
+  $('#rows').replaceChildren(all.length ? table(['帳戶','模型分數','檢視狀態','證據與備註','操作'],all.slice(state.page*pageSize,(state.page+1)*pageSize).map(row=>{
     const id=row[0], saved=notes[key(id)] || {};
     const select=document.createElement('select'); select.setAttribute('aria-label',`帳戶 ${id} 檢視狀態`);
     for (const status of ['', '待查','已檢視','需補資料']) select.add(new Option(status||'未加入',status));
@@ -340,7 +340,7 @@ try {
     const sd=Math.sqrt(values.reduce((sum,v)=>sum+(v-mean)**2,0)/(values.length-1));
     return mean.toFixed(4)+' ± '+sd.toFixed(4);
   }
-  $('#temporal-results').append(table(['模型','晚期測試 AP','前100名找回比例','固定門檻 F1'],
+  $('#temporal-results').append(table(['模型','晚期測試組 AP','前 100 名召回率','固定門檻 F1'],
     Object.entries({rule_based:modelName.rule_based,xgboost:modelName.xgboost,graphsage:modelName.graphsage}).map(([key,name])=>{
       const scores=evidence.runs.map(run=>run[key]);
       return [name,aggregate(scores.map(m=>m.pr_auc)),aggregate(scores.map(m=>m.top_k['100'].recall)),aggregate(scores.map(m=>m.f1))];
@@ -352,17 +352,17 @@ try {
 function openTestCase(row){
   const [setting,seed,model]=selection(),[score,pred]=columns[model],id=row[0];
   const facts=[
-    ['資料來源',`封存 E1 測試集 · ${setting} · Seed ${seed}`],['模型',modelName[model]],
+    ['資料來源',`封存 E1 測試組 · ${setting} · seed ${seed}`],['模型',modelName[model]],
     ['帳戶標記',Number(row[1])===1?'有標記':'未標記'],['模型判定',row[pred]?'有提示':'未提示'],
-    ['分數／固定門檻',fmtScore(row[score])+'／'+current.metrics[model].threshold.toFixed(5)]
+    ['模型分數／門檻',fmtScore(row[score])+'／'+current.metrics[model].threshold.toFixed(5)]
   ];
   const related=edges.filter(([a,b])=>a===id||b===id);
-  const examples=related.slice(0,3).map(([a,b,v,t])=>`Step ${t}：#${a} → #${b}，金額 ${v}`);
+  const examples=related.slice(0,3).map(([a,b,v,t])=>`時間步 ${t}：#${a} → #${b}，金額 ${v}`);
   const evidence=[`帳戶相關交易共 ${related.length} 筆；以下節選前 ${Math.min(3,related.length)} 筆。可到研究過程查看完整交易。`,...examples].join('\n');
   const dialog=$('#test-case');
-  dialog.querySelector('h2').textContent='封存研究測試集 · 帳戶 #'+id;
+  dialog.querySelector('h2').textContent='封存研究測試組 · 帳戶 #'+id;
   $('#test-context').textContent=row[pred]===row[1]?'模型判定與帳戶標記一致':row[pred]?'誤報：模型提示，帳戶未標記':'漏掉：模型未提示，帳戶有標記';
-  $('#test-facts').replaceChildren(table(['項目','本次條件'],facts),table(['同一帳戶','分數','門檻','判定'],Object.entries(columns).map(([m,[s,p]])=>[modelName[m],fmtScore(row[s]),current.metrics[m].threshold.toFixed(5),row[p]?(row[1]?'找到':'誤報'):(row[1]?'漏掉':'未提示')])));
+  $('#test-facts').replaceChildren(table(['項目','本次條件'],facts),table(['同一帳戶','模型分數','門檻','判定'],Object.entries(columns).map(([m,[s,p]])=>[modelName[m],fmtScore(row[s]),current.metrics[m].threshold.toFixed(5),row[p]?(row[1]?'找到':'誤報'):(row[1]?'漏掉':'未提示')])));
   $('#test-transactions').textContent=evidence+'\n';
   const research=link(id);research.textContent='在研究過程追查此帳戶';$('#test-transactions').append(research);
   $('#test-report').onclick=()=>exportReport(id,facts,evidence,notes[key(id)]?.observation,'封存測試使用模擬帳戶標記。交易節錄供查核，無法單獨解釋模型判定。');
