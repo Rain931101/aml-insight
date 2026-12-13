@@ -101,3 +101,10 @@ body[data-desk=overview] #research-versions button:focus-visible{outline-offset:
 
 /* 模型準確度：#model-details 不再加上方外距，與其他區塊一樣只靠 #dashboard 的 16px 間距 */
 body[data-desk=overview] #dashboard>#model-details{margin-top:0}
+
+/* 選單：「不提供金額特徵（S2）」需要約 14.5rem 寬才不會換行（Safari 會把過長選項折成兩行，撐高選單）。
+   改用可換列的 flex：第一欄至少 14.5rem，其餘 9.5rem，空間不夠時整個選單換到下一列，選項文字本身不換行。 */
+body[data-desk=overview] .workbench-main>#evaluation-controls{display:flex;flex-wrap:wrap;align-items:end}
+body[data-desk=overview] .workbench-main>#evaluation-controls>label{flex:1 1 9.5rem}
+body[data-desk=overview] .workbench-main>#evaluation-controls>label:first-child{flex:1.4 1 14.5rem}
+body[data-desk=overview] .workbench-main>#evaluation-controls select{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
