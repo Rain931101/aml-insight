@@ -9,8 +9,7 @@ const columns = {graphsage:[2,3], xgboost:[4,5], rule_based:[6,7]};
 const modelName = {graphsage:'GraphSAGE', xgboost:'XGBoost', rule_based:'規則式'};
 const mode = new URLSearchParams(location.search).get('mode');
 const performanceOnly = !['errors', 'notes'].includes(mode);
-if (mode === 'errors') document.querySelector('h1 + p').textContent = '依固定門檻查看誤報與漏報帳戶，開啟個案核對交易線索。';
-else if (performanceOnly) document.querySelector('h1 + p').textContent = '比較固定門檻下的模型表現、查核量與跨資料測試結果。';
+if (performanceOnly) document.querySelector('h1 + p').textContent = '比較固定門檻下的模型表現、查核量與跨資料測試結果。';
 const state = {view:mode==='errors'?'fn':mode==='notes'?'queue':'trend', step:1, page:0};
 document.body.dataset.task=mode||'performance';
 if(mode) document.querySelector('h1').textContent=mode==='errors'?'誤判案例':'查核紀錄';
@@ -60,23 +59,9 @@ function populate() {
   const positives = current.rows.filter(row => row[1] === 1).length;
   const alerts = current.rows.filter(row => row[columns[model][1]] === 1).length;
   $('#stats').innerHTML = [['test 帳戶',current.rows.length],['有標記／未標記',format(positives)+' / '+format(current.rows.length-positives)],['相關交易',edges.length],['超過固定門檻',alerts]].map(([label,value]) => `<div class="stat"><span>${label}</span><strong>${typeof value === 'number' ? format(value) : value}</strong></div>`).join('');
-  // The error page is for case-level review. Keep dataset-wide totals on the
-  // performance page so the same summary is not repeated on both pages.
-  $('#stats').hidden = mode === 'errors';
-  if (mode === 'errors') $('#stats').style.display = 'none';
   $('#status').textContent = `2026-11-16 封存 E1 ${setting} · Seed ${seed} · 門檻 ${current.metrics[model].threshold.toFixed(5)} · Test 帳戶標籤`;
-  if (mode === 'errors') {
-    $('#case-fp').textContent = `誤報（${format(fp)}）`;
-    $('#case-fn').textContent = `漏報（${format(fn)}）`;
-    $('#dashboard .performance').hidden = true;
-    $('#dashboard .performance').style.display = 'none';
-    $('#plain-summary').hidden = true;
-    $('#plain-summary').style.display = 'none';
-    $('#benchmark').hidden = true;
-    $('#benchmark').style.display = 'none';
-  }
   const [[tn, fp], [fn, tp]] = current.metrics[model].confusion_matrix;
-  $('#plain-summary').textContent='分數達到固定門檻的帳戶會列為提示；誤報與漏報數依此門檻及測試帳戶標記計算。這些標記來自合成資料，不代表實際調查結論。';
+  $('#plain-summary').textContent=format(tp+fn)+' 個有標記帳戶中，找到 '+format(tp)+' 個、漏掉 '+format(fn)+' 個，另有 '+format(fp)+' 個誤報。資料來源為所選封存測試集。';
   const pct = n => (100*n).toFixed(2)+'%';
   const performance = [
     ['整體正確率', pct((tp+tn)/current.rows.length)],
