@@ -51,3 +51,11 @@
 /* 2026-12-14：帳戶面板底部留空，捲到最下面時內容不會被右下角的「名詞小幫手」按鈕蓋住。 */
 #results-view.with-case #account-dialog[open]{padding-bottom:84px}
 #account-dialog:modal{padding-bottom:76px}
+
+/* 2026-12-14 統一間距（同模型準確度等頁）：標題→副標題 8px、副標題→步驟列 24px、其餘區塊 16px。 */
+[data-desk=analyze] .headline h1{margin:0}
+[data-desk=analyze] .headline h1+p{margin:8px 0 0}
+[data-desk=analyze] .analysis>.headline{margin-bottom:24px}
+[data-desk=analyze] .analysis>.steps{margin-bottom:16px}
+[data-desk=analyze] .analysis>#recovery-notice{margin:0 0 16px}
+@media(max-width:600px){[data-desk=analyze] .headline h1+p{margin-top:6px}[data-desk=analyze] .analysis>.headline{margin-bottom:20px}[data-desk=analyze] .analysis>.steps{margin-bottom:12px}[data-desk=analyze] .analysis>#recovery-notice{margin-bottom:12px}}

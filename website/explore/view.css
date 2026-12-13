@@ -94,3 +94,9 @@ body[data-desk=lab] .labbody {height:auto;min-height:0}
 .graphlegend .dot-pos{background:#f0f8d1;box-shadow:inset 0 0 0 1px #a9bf77}
 .graphlegend .dot-neg{background:#34462a}
 .explainrow b .unit{font-size:.45em;margin-left:2px;font-weight:500}
+
+/* 2026-12-14 統一間距：案例往來圖的標題→說明 8px、說明→按鈕 24px；下方區塊標題→說明 8px。 */
+[data-desk=network] section.hero h1+p.description{margin:8px 0 0}
+[data-desk=network] section.hero h1+p.description+*{margin-top:24px}
+[data-desk=network] #discover .boardhead h2+p{margin:8px 0 0}
+@media(max-width:600px){[data-desk=network] section.hero h1+p.description{margin-top:6px}[data-desk=network] section.hero h1+p.description+*{margin-top:20px}}
