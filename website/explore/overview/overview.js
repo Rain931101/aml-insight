@@ -13,17 +13,8 @@ if (performanceOnly) document.querySelector('h1 + p').textContent = '比較固�
 
 function setupResearchVersions(){
  if(!performanceOnly){
-   const nav=$('#research-versions');nav.hidden=mode!=='errors';
-   if(mode==='errors'){
-     const button=nav.querySelector('[data-research-version="extension"]');
-     const link=document.createElement('a');
-     const target=new URL('../overview/',location.href);
-     for(const id of ['setting','model','seed']){const value=new URL(location.href).searchParams.get(id);if(value!==null)target.searchParams.set(id,value);}
-     target.searchParams.set('research','extension');
-     link.href=target.href;link.textContent=button.textContent;link.className='research-version-link';button.replaceWith(link);
-     $('#research-version-help').hidden=false;
-     $('#research-version-help').textContent='誤判案例使用 E1 定稿結果；「探索性補強」連結會開啟另一組研究的資料比較，不會改動目前案例。';
-   }
+   // 誤判案例與查核紀錄只用 E1 定稿資料，不顯示版本切換；探索性補強請到「模型準確度」查看。
+   $('#research-versions').hidden=true;$('#research-version-help').hidden=true;
    return;
  }
  const dashboard=$('#dashboard'),extra=document.createElement('section');extra.id='supplementary-research';extra.className='supplementary-research';
