@@ -66,6 +66,8 @@ function populate() {
   if (mode === 'errors') $('#stats').style.display = 'none';
   $('#status').textContent = `2026-11-16 封存 E1 ${setting} · Seed ${seed} · 門檻 ${current.metrics[model].threshold.toFixed(5)} · Test 帳戶標籤`;
   if (mode === 'errors') {
+    $('#case-fp').textContent = `誤報（${format(fp)}）`;
+    $('#case-fn').textContent = `漏報（${format(fn)}）`;
     $('#dashboard .performance').hidden = true;
     $('#dashboard .performance').style.display = 'none';
     $('#plain-summary').hidden = true;
