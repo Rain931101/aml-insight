@@ -65,3 +65,8 @@ body[data-task=notes] .evidence-layout>:not(#dashboard){display:none!important}
 #import-notes .review-1{color:#3f6b1f}
 #import-notes .review-2{color:#9a5b00}
 #import-notes .review-empty,#import-notes .review-foot{color:var(--muted,#66665e);line-height:1.7}
+
+/* 查核紀錄: 誤判案例 section */
+#import-notes .review-section{margin:22px 0 8px;font-size:1.05rem}
+#import-notes .review-actions{white-space:nowrap}
+#import-notes .review-actions .textbutton+.textbutton{margin-left:10px}
