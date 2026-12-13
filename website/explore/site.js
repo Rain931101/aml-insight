@@ -74,45 +74,90 @@ const glossaryTerms = [
   ['seed（隨機種子）', '控制切分與訓練隨機性的編號。E1 用 5 個 seed 重複，報告平均與標準差。'],
   ['E1 定稿／探索性補強', 'E1 是 2026-11-16 封存的正式結果；探索性補強是 2026-11-23 之後的追加實驗，不取代 E1。'],
 ];
-const glossaryLink = document.createElement('a');
-glossaryLink.href = '#glossary';
-glossaryLink.dataset.glossary = '';
-glossaryLink.setAttribute('aria-haspopup', 'dialog');
-glossaryLink.textContent = '名詞解釋';
-nav.append(glossaryLink);
+// 名詞小幫手：固定在每頁右下角的按鈕，點開後在按鈕上方顯示可搜尋的名詞清單；捲動頁面時位置不變。
+const helperButton = document.createElement('button');
+helperButton.type = 'button';
+helperButton.className = 'helper-fab';
+helperButton.setAttribute('aria-label', '名詞小幫手');
+helperButton.setAttribute('aria-controls', 'helper-panel');
+helperButton.setAttribute('aria-expanded', 'false');
+helperButton.title = '名詞小幫手';
+helperButton.innerHTML = '<span class="helper-fab-icon" aria-hidden="true">?</span><span class="helper-fab-text" aria-hidden="true">名詞</span>';
 const glossary = document.createElement('dialog');
-glossary.className = 'glossary-dialog';
+glossary.className = 'helper-panel';
+glossary.id = 'helper-panel';
 glossary.setAttribute('aria-labelledby', 'glossary-title');
 const glossaryHead = document.createElement('div');
-glossaryHead.className = 'glossary-head';
+glossaryHead.className = 'helper-head';
 const glossaryTitle = document.createElement('h2');
 glossaryTitle.id = 'glossary-title';
-glossaryTitle.textContent = '名詞解釋';
+glossaryTitle.textContent = '名詞小幫手';
 const glossaryClose = document.createElement('button');
 glossaryClose.type = 'button';
-glossaryClose.textContent = '關閉 ×';
+glossaryClose.className = 'helper-close';
+glossaryClose.setAttribute('aria-label', '關閉名詞小幫手');
+glossaryClose.textContent = '×';
 glossaryClose.onclick = () => glossary.close();
 glossaryHead.append(glossaryTitle, glossaryClose);
+const glossarySearch = document.createElement('input');
+glossarySearch.type = 'search';
+glossarySearch.className = 'helper-search';
+glossarySearch.placeholder = '搜尋名詞，例如：門檻、召回率';
+glossarySearch.setAttribute('aria-label', '搜尋名詞');
 const glossaryList = document.createElement('dl');
+glossaryList.className = 'helper-list';
+const glossaryRows = [];
 for (const [term, meaning] of glossaryTerms) {
   const dt = document.createElement('dt');
   dt.textContent = term;
   const dd = document.createElement('dd');
   dd.textContent = meaning;
   glossaryList.append(dt, dd);
+  glossaryRows.push([term + meaning, dt, dd]);
 }
-glossary.append(glossaryHead, glossaryList);
-document.body.append(glossary);
-let glossaryOpener = null;
+const glossaryEmpty = document.createElement('p');
+glossaryEmpty.className = 'helper-empty';
+glossaryEmpty.textContent = '找不到相符的名詞，請換個關鍵字。';
+glossaryEmpty.hidden = true;
+const glossaryCount = document.createElement('p');
+glossaryCount.className = 'helper-count';
+glossaryCount.setAttribute('role', 'status');
+function filterGlossary() {
+  const q = glossarySearch.value.trim().toLowerCase();
+  let shown = 0;
+  for (const [text, dt, dd] of glossaryRows) {
+    const match = !q || text.toLowerCase().includes(q);
+    dt.hidden = dd.hidden = !match;
+    if (match) shown++;
+  }
+  glossaryEmpty.hidden = shown > 0;
+  glossaryCount.textContent = q ? `找到 ${shown} 個名詞` : `共 ${glossaryRows.length} 個名詞`;
+}
+glossarySearch.addEventListener('input', filterGlossary);
+filterGlossary();
+glossary.append(glossaryHead, glossarySearch, glossaryCount, glossaryList, glossaryEmpty);
+document.body.append(glossary, helperButton);
+function openHelper() {
+  glossary.show();
+  helperButton.setAttribute('aria-expanded', 'true');
+  glossarySearch.focus();
+}
+helperButton.onclick = () => glossary.open ? glossary.close() : openHelper();
+glossary.addEventListener('close', () => {
+  helperButton.setAttribute('aria-expanded', 'false');
+  if (glossary.contains(document.activeElement) || document.activeElement === document.body) helperButton.focus();
+});
+glossary.addEventListener('keydown', event => {
+  if (event.key === 'Escape') { event.preventDefault(); glossary.close(); }
+});
+// 舊的 #glossary 連結（若有）也改為打開小幫手。
 document.addEventListener('click', event => {
-  const opener = event.target.closest('[data-glossary]');
+  const opener = event.target.closest('[data-glossary],a[href="#glossary"]');
   if (!opener) return;
   event.preventDefault();
-  if (opener.closest('dialog')?.open) opener.closest('dialog').close();
-  glossaryOpener = opener.closest('.workspace-drawer') ? menu : opener;
-  glossary.showModal();
+  if (opener.closest('.workspace-drawer')?.open) opener.closest('.workspace-drawer').close();
+  openHelper();
 });
-glossary.addEventListener('close', () => glossaryOpener?.focus());
 const menu = document.createElement('button');
 menu.type = 'button';
 menu.className = 'workspace-menu';
