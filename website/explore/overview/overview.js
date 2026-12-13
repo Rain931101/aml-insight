@@ -47,7 +47,7 @@ function setupResearchVersions(){
 setupResearchVersions();
 const state = {view:mode==='errors'?'fn':mode==='notes'?'queue':'trend', step:1, page:0};
 document.body.dataset.task=mode||'performance';
-if(mode){document.querySelector('h1').textContent=mode==='errors'?'誤判案例':'查核紀錄';document.querySelector('h1 + p').textContent=mode==='errors'?'查看模型誤報與漏掉的測試帳戶，再從交易證據核對。':'你在「查核清單」與「誤判案例」查過的帳戶都會列在這裡：查核狀態、備註與引用的交易。';}
+if(mode){document.querySelector('h1').textContent=mode==='errors'?'誤判案例':'查核紀錄';document.querySelector('h1 + p').textContent=mode==='errors'?'查看模型誤報與漏掉的測試帳戶，再從交易證據核對。':'你在「開始分析」的查核清單與「誤判案例」查過的帳戶都會列在這裡：查核狀態、備註與引用的交易。';}
 for(const kind of ['fp','fn']) $('#case-'+kind).onclick=()=>{state.view=kind;state.page=0;render();};
 // 查核紀錄: every account the user reviewed on 查核清單 (saved in this browser as aml-case/<sha>/<version>/<id>).
 const reviewStates=['待查','已查看','需補資料'];
@@ -86,7 +86,7 @@ function showDrafts(){
  area.append(head);
  if(!all.length&&!errors.list.length){
    const empty=document.createElement('p');empty.className='review-empty';
-   empty.textContent='還沒有查核紀錄。到「查核清單」打開帳戶，設定查核狀態、寫備註或引用交易後，就會出現在這裡；在「誤判案例」設定的查核狀態也會列出。';
+   empty.textContent='還沒有查核紀錄。到「開始分析」的查核清單打開帳戶，設定查核狀態、寫備註或引用交易後，就會出現在這裡；在「誤判案例」設定的查核狀態也會列出。';
    area.append(empty);return;
  }
  const total=all.length+errors.list.length;
@@ -146,7 +146,7 @@ function showDrafts(){
    if(!rows.length)body.innerHTML='<tr><td colspan="5">沒有符合這個狀態的帳戶。</td></tr>';
    table.append(body);wrap.append(table);area.append(wrap);
  }
- const note=document.createElement('p');note.className='review-foot';note.textContent='紀錄只存在這個瀏覽器，不會上傳或同步到其他裝置。要修改備註，請回到查核清單或誤判案例打開該帳戶；兩邊的紀錄分開保存，因為誤判案例使用 E1 封存測試結果，查核清單使用你匯入或試查的資料。換電腦或清除瀏覽器資料前，請先匯出。';area.append(note);
+ const note=document.createElement('p');note.className='review-foot';note.textContent='紀錄只存在這個瀏覽器，不會上傳或同步到其他裝置。要修改備註，請回到「開始分析」的查核清單或「誤判案例」打開該帳戶；兩邊的紀錄分開保存，因為誤判案例使用 E1 封存測試結果，查核清單使用你匯入或試查的資料。換電腦或清除瀏覽器資料前，請先匯出。';area.append(note);
 }
 if(mode==='notes'){$('#dashboard').hidden=false;showDrafts();window.addEventListener('storage',showDrafts);}
 const pageSize = 20;
