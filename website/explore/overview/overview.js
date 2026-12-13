@@ -63,11 +63,15 @@ function populate() {
   // The error page is for case-level review. Keep dataset-wide totals on the
   // performance page so the same summary is not repeated on both pages.
   $('#stats').hidden = mode === 'errors';
+  if (mode === 'errors') $('#stats').style.display = 'none';
   $('#status').textContent = `2026-11-16 封存 E1 ${setting} · Seed ${seed} · 門檻 ${current.metrics[model].threshold.toFixed(5)} · Test 帳戶標籤`;
   if (mode === 'errors') {
     $('#dashboard .performance').hidden = true;
+    $('#dashboard .performance').style.display = 'none';
     $('#plain-summary').hidden = true;
+    $('#plain-summary').style.display = 'none';
     $('#benchmark').hidden = true;
+    $('#benchmark').style.display = 'none';
   }
   const [[tn, fp], [fn, tp]] = current.metrics[model].confusion_matrix;
   $('#plain-summary').textContent='分數達到固定門檻的帳戶會列為提示；誤報與漏報數依此門檻及測試帳戶標記計算。這些標記來自合成資料，不代表實際調查結論。';
