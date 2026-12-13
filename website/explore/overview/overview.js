@@ -21,8 +21,6 @@ function setupResearchVersions(){
  for(const element of [$('#external-tests'),$('#temporal-results').closest('.panel'),$('#pattern-results').closest('.panel')])extra.append(element);
  dashboard.append(extra);
  $('#research-versions').hidden=false;$('#research-version-help').hidden=false;
- // 模型準確度：版本已由分頁按鈕、下方說明與狀態列標示，不再顯示標題上方的版本標籤。
- document.querySelector('.workbench-main>.eyebrow')?.remove();
  function select(version){
    const extension=version==='extension';extra.hidden=!extension;
    for(const element of [$('#evaluation-controls'),$('#stats'),$('.performance'),$('#plain-summary'),$('#model-details')])element.hidden=extension;
