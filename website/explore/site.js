@@ -4,8 +4,8 @@ const here = new URL(location.href);
 const root = new URL('../', import.meta.url);
 // Tool pages first; research pages are grouped as evidence for the model.
 const links = [
-  ['開始分析', './', '⌂','查核工具'],
-  ['查核清單', 'explore/analyze/', '↗'],
+  ['首頁', './', '⌂','查核工具'],
+  ['開始分析', 'explore/analyze/', '↗'],
   ['查核紀錄','explore/overview/?mode=notes','☷'],
   ['模型準確度', 'explore/overview/', '▥','模型說明'],
   ['誤判案例','explore/overview/?mode=errors','◇'],
@@ -248,7 +248,7 @@ function follow(event) {
   if (showView(anchor.href)) event.preventDefault();
 }
 document.addEventListener('click', follow);
-// A fresh visit or reload always starts from the URL (the root shows 開始分析), not the last page viewed.
+// A fresh visit or reload always starts from the URL (the root shows 首頁), not the last page viewed.
 const initial = location.href;
 history.replaceState({workView:initial}, '', publicUrl(new URL(initial)));
 showView(initial, false);
