@@ -98,3 +98,6 @@ body[data-desk=overview][data-task=errors] #review-controls{margin:0}
 /* 2026-12-14 版本分頁按鈕改圓角：外框 24px 圓角、14px 內距，按鈕用 10px（與下方選單一致）。 */
 body[data-desk=overview] #research-versions button{border-radius:10px}
 body[data-desk=overview] #research-versions button:focus-visible{outline-offset:3px}
+
+/* 模型準確度：#model-details 不再加上方外距，與其他區塊一樣只靠 #dashboard 的 16px 間距 */
+body[data-desk=overview] #dashboard>#model-details{margin-top:0}

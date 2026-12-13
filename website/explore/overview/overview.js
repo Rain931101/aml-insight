@@ -23,7 +23,7 @@ function setupResearchVersions(){
  $('#research-versions').hidden=false;$('#research-version-help').hidden=false;
  function select(version){
    const extension=version==='extension';extra.hidden=!extension;
-   for(const element of [$('#evaluation-controls'),$('#stats'),$('.performance'),$('#plain-summary'),$('#model-details')])element.hidden=extension;
+   for(const element of [$('#evaluation-controls'),$('#stats'),$('.performance'),$('#model-details')])element.hidden=extension;
    $('#status').hidden=extension;
    // 主要結果的日期與設定已寫在狀態列，說明只在延伸研究顯示。
    $('#research-version-help').hidden=!extension;
@@ -180,9 +180,9 @@ function populate() {
   const positives = current.rows.filter(row => row[1] === 1).length;
   const alerts = current.rows.filter(row => row[columns[model][1]] === 1).length;
   $('#stats').innerHTML = [['測試帳戶',current.rows.length],['有標記／未標記',format(positives)+' / '+format(current.rows.length-positives)],['相關交易',edges.length],['提示帳戶',alerts]].map(([label,value]) => `<div class="stat"><span>${label}</span><strong>${typeof value === 'number' ? format(value) : value}</strong></div>`).join('');
-  $('#status').textContent = `主要結果（2026-11-16 封存）· ${setting} · seed ${seed} · 門檻 ${current.metrics[model].threshold.toFixed(5)} · 測試帳戶標記`;
+  // 模型準確度：設定與 seed 已在上方選單，狀態列只留頁面其他地方沒有的封存日期與門檻。
+  $('#status').textContent = performanceOnly ? `2026-11-16 封存 · 門檻 ${current.metrics[model].threshold.toFixed(5)}` : `主要結果（2026-11-16 封存）· ${setting} · seed ${seed} · 門檻 ${current.metrics[model].threshold.toFixed(5)} · 測試帳戶標記`;
   const [[tn, fp], [fn, tp]] = current.metrics[model].confusion_matrix;
-  $('#plain-summary').textContent=format(tp+fn)+' 個有標記帳戶中，找到 '+format(tp)+' 個、漏掉 '+format(fn)+' 個，另有 '+format(fp)+' 個誤報。資料來源為所選封存測試組。';
   const pct = n => (100*n).toFixed(2)+'%';
   const performance = [
     ['整體正確率', pct((tp+tn)/current.rows.length)],
