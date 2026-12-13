@@ -108,3 +108,6 @@ body[data-desk=overview] .workbench-main>#evaluation-controls{display:flex;flex-
 body[data-desk=overview] .workbench-main>#evaluation-controls>label{flex:1 1 9.5rem}
 body[data-desk=overview] .workbench-main>#evaluation-controls>label:first-child{flex:1.4 1 14.5rem}
 body[data-desk=overview] .workbench-main>#evaluation-controls select{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* 「提示帳戶」卡片下方的門檻小字（取代原本的狀態列） */
+body[data-desk=overview] .stat .stat-note{display:block;margin-top:4px;font-size:.8125rem;line-height:1.4;color:#5b6b52}

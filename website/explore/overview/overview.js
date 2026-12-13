@@ -24,7 +24,7 @@ function setupResearchVersions(){
  function select(version){
    const extension=version==='extension';extra.hidden=!extension;
    for(const element of [$('#evaluation-controls'),$('#stats'),$('.performance'),$('#model-details')])element.hidden=extension;
-   $('#status').hidden=extension;
+   $('#status').hidden=extension||!$('#status').textContent;
    // 主要結果的日期與設定已寫在狀態列，說明只在延伸研究顯示。
    $('#research-version-help').hidden=!extension;
    $('#research-version-help').textContent=extension?'延伸研究（2026-11-23 之後的追加實驗）：每個區塊使用各自標示的資料與模型設定，不能與主要結果混成同一次結果。':'';
@@ -179,9 +179,9 @@ function populate() {
   bins = timeline(edges);
   const positives = current.rows.filter(row => row[1] === 1).length;
   const alerts = current.rows.filter(row => row[columns[model][1]] === 1).length;
-  $('#stats').innerHTML = [['測試帳戶',current.rows.length],['有標記／未標記',format(positives)+' / '+format(current.rows.length-positives)],['相關交易',edges.length],['提示帳戶',alerts]].map(([label,value]) => `<div class="stat"><span>${label}</span><strong>${typeof value === 'number' ? format(value) : value}</strong></div>`).join('');
-  // 設定與 seed 已在上方選單，狀態列只留頁面其他地方沒有的封存日期與門檻；誤判案例沒有版本分頁，另外標出「主要結果」。
-  $('#status').textContent = `${performanceOnly ? '' : '主要結果 · '}2026-11-16 封存 · 門檻 ${current.metrics[model].threshold.toFixed(5)}`;
+  $('#stats').innerHTML = [['測試帳戶',current.rows.length],['有標記／未標記',format(positives)+' / '+format(current.rows.length-positives)],['相關交易',edges.length],['提示帳戶',alerts,'分數達門檻 '+current.metrics[model].threshold.toFixed(5)]].map(([label,value,note]) => `<div class="stat"><span>${label}</span><strong>${typeof value === 'number' ? format(value) : value}</strong>${note?`<small class="stat-note">${note}</small>`:''}</div>`).join('');
+  // 載入完成後不再顯示狀態列：設定與 seed 在上方選單，門檻寫在「提示帳戶」卡片與清單欄名，版本說明在名詞小幫手。
+  $('#status').textContent = ''; $('#status').hidden = true;
   const [[tn, fp], [fn, tp]] = current.metrics[model].confusion_matrix;
   const pct = n => (100*n).toFixed(2)+'%';
   const performance = [
@@ -333,7 +333,7 @@ function render() {
   const [score]=columns[selection()[2]], threshold=current.metrics[selection()[2]].threshold;
   // 與門檻差距：正值＝達到門檻（被提示），負值＝差多少才會被提示。
   const gap=v=>{const d=v-threshold;return (d>=0?'+':'−')+Math.abs(d).toFixed(5);};
-  $('#rows').replaceChildren(all.length ? table(['帳戶','模型分數','與門檻差距','查核狀態','備註','操作'],all.slice(state.page*pageSize,(state.page+1)*pageSize).map(row=>{
+  $('#rows').replaceChildren(all.length ? table(['帳戶','模型分數',`與門檻（${threshold.toFixed(5)}）差距`,'查核狀態','備註','操作'],all.slice(state.page*pageSize,(state.page+1)*pageSize).map(row=>{
     const id=row[0], saved=notes[key(id)] || {};
     const select=document.createElement('select'); select.setAttribute('aria-label',`帳戶 ${id} 查核狀態`);
     for (const status of ['', '待查','已查看','需補資料']) select.add(new Option(status||'未加入',status));
