@@ -96,3 +96,9 @@ GNNExplainer、SHAP 等方法名稱保留原文。
 - 研究過程頁的英文用詞改為中文，並與名詞解釋一致：train／validation／test → 訓練組／驗證組／測試組；epoch → 輪；loss → 損失；step → 時間步；manifest → 切分清單；hidden／lr → 隱藏維度／學習率；圖表座標軸（Epoch、Recall、Precision 等）同步改為中文。
 - 錯誤分類統一為「找到／誤報／漏掉／正確未提示」（原「正確辨識／漏判／正確排除」）。
 - 保留模型與方法名稱（GraphSAGE、XGBoost、GNNExplainer、Tree SHAP）、名詞解釋中的 AP、seed，以及資料欄位與特徵代碼；部分專有名詞以括號附註英文，例如轉導式（transductive）。下載檔的欄位名稱不變。
+
+## 2026-12-13 案例往來圖用詞統一
+
+- 英文裝飾標題改為中文（研究互動展示、交易往來互動、01 / 案例、02 / 時間、03 / 研究筆記、分數的另一面）；ACCOUNT → 帳戶；step → 時間步；epochs → 輪；test → 測試組。
+- 外部資料比較的模型名稱改為隨機森林、邏輯斯迴歸，長條圖標籤由 RF／XGB／GNN／LR 改為完整名稱；「預測分數」改為名詞解釋的「模型分數」。
+- 原本寫「檢視研究 PR 與報告」的按鈕實際連到 GitHub repo 首頁，改為「到 GitHub 查看研究原始碼與報告」。
