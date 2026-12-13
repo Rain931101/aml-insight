@@ -94,3 +94,7 @@ body[data-desk=overview] .workbench-main>#status{margin:0 0 8px}
 body[data-desk=overview] .evidence-layout,body[data-desk=overview] #dashboard{row-gap:16px}
 body[data-desk=overview][data-task=errors] #review-controls{margin:0}
 @media(max-width:600px){body[data-desk=overview] .workbench-main>h1+p{margin:6px 0 20px}body[data-desk=overview] .workbench-main>:is(#research-versions,#research-version-help,#evaluation-controls){margin-bottom:12px}body[data-desk=overview] .evidence-layout,body[data-desk=overview] #dashboard{row-gap:12px}}
+
+/* 2026-12-14 版本分頁按鈕改圓角：外框 24px 圓角、14px 內距，按鈕用 10px（與下方選單一致）。 */
+body[data-desk=overview] #research-versions button{border-radius:10px}
+body[data-desk=overview] #research-versions button:focus-visible{outline-offset:3px}
