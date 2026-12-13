@@ -85,3 +85,12 @@ body[data-desk=lab] .labbody {height:auto;min-height:0}
     grid-auto-rows: minmax(min-content, 1fr);
   }
 }
+
+/* 2026-12-13：關係圖圖例與數字單位 */
+.graphlegend{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px}
+.graphlegend span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.graphlegend .dot{display:inline-block;width:10px;height:10px;border-radius:50%}
+.graphlegend .dot-focus{background:#9371cd}
+.graphlegend .dot-pos{background:#f0f8d1;box-shadow:inset 0 0 0 1px #a9bf77}
+.graphlegend .dot-neg{background:#34462a}
+.explainrow b .unit{font-size:.45em;margin-left:2px;font-weight:500}
