@@ -1,0 +1,73 @@
+/* 2026-12-13：全站下拉選單統一樣式。
+   每頁最後載入，只負責外觀（底色、邊框、圓角、箭頭、狀態）；寬度與排版仍由各頁自己的規則決定。
+   選擇器用 :root body … :not([multiple]):not([size]) 提高權重，蓋過各頁舊的 select 樣式。 */
+:root body select:not([multiple]):not([size]){
+  -webkit-appearance:none;
+  appearance:none;
+  box-sizing:border-box;
+  min-height:48px;
+  padding:10px 42px 10px 14px;
+  border:1px solid #c5d3c0;
+  border-radius:10px;
+  background-color:#fff;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23304724' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-position:right 15px center;
+  background-size:12px 8px;
+  color:#1f2a1c;
+  font:inherit;
+  font-size:1rem;
+  line-height:1.4;
+  text-overflow:ellipsis;
+  cursor:pointer;
+  box-shadow:0 1px 2px #1225190d;
+  transition:border-color .15s ease,box-shadow .15s ease,background-color .15s ease;
+}
+:root body select:not([multiple]):not([size]):hover{
+  border-color:#7f9a74;
+  background-color:#fbfdf8;
+}
+:root body select:not([multiple]):not([size]):focus{
+  outline:none;
+}
+:root body select:not([multiple]):not([size]):focus-visible{
+  border-color:#3f6212;
+  box-shadow:0 0 0 3px #b9d38a99;
+  outline:none;
+}
+:root body select:not([multiple]):not([size]):disabled{
+  cursor:not-allowed;
+  color:#8a9384;
+  background-color:#f1f3ef;
+  border-color:#dde3d9;
+  box-shadow:none;
+  opacity:1;
+}
+:root body select:not([multiple]):not([size]) option{
+  color:#1f2a1c;
+  background:#fff;
+}
+@media (prefers-reduced-motion:reduce){
+  :root body select:not([multiple]):not([size]){transition:none}
+}
+@media (forced-colors:active){
+  :root body select:not([multiple]):not([size]){appearance:auto;background-image:none;padding-right:14px}
+}
+
+/* 與下拉選單放在同一列的輸入框（查核清單的「查詢帳戶」、研究過程的帳戶編號）使用相同外框，避免同列高度與圓角不一致。 */
+:root body :is(#search,#account){
+  box-sizing:border-box;
+  height:48px;
+  min-height:48px;
+  padding:10px 14px;
+  border:1px solid #c5d3c0;
+  border-radius:10px;
+  background-color:#fff;
+  color:#1f2a1c;
+  font:inherit;
+  font-size:1rem;
+  box-shadow:0 1px 2px #1225190d;
+  transition:border-color .15s ease,box-shadow .15s ease;
+}
+:root body :is(#search,#account):hover{border-color:#7f9a74}
+:root body :is(#search,#account):focus-visible{border-color:#3f6212;box-shadow:0 0 0 3px #b9d38a99;outline:none}
