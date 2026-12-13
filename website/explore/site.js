@@ -82,7 +82,7 @@ helperButton.setAttribute('aria-label', '名詞小幫手');
 helperButton.setAttribute('aria-controls', 'helper-panel');
 helperButton.setAttribute('aria-expanded', 'false');
 helperButton.title = '名詞小幫手';
-helperButton.innerHTML = '<span class="helper-fab-icon" aria-hidden="true">?</span><span class="helper-fab-text" aria-hidden="true">名詞</span>';
+helperButton.innerHTML = '<span class="helper-fab-icon" aria-hidden="true">?</span>';
 const glossary = document.createElement('dialog');
 glossary.className = 'helper-panel';
 glossary.id = 'helper-panel';
