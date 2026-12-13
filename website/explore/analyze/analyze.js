@@ -360,7 +360,7 @@ function renderEvidence(row) {
   }
   const max=Math.max(1,...ranges.map(r=>r.n));
   for(const [index,{lo,hi,n}] of ranges.entries()){
-    const label='Step '+lo+(lo===hi?'':'–'+hi)+' · '+n+' 筆';
+    const label='時間步 '+lo+(lo===hi?'':'–'+hi)+' · '+n+' 筆';
     selector.add(new Option(label,String(index)));
     const bar=document.createElement('button');bar.title=label;bar.setAttribute('aria-label',label);bar.dataset.step=index;bar.style.height=(12+48*n/max)+'px';bar.onclick=()=>{selector.value=String(index);selector.onchange();};bars.append(bar);
   }
