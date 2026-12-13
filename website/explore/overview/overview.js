@@ -316,7 +316,15 @@ function reviewEmpty(){
 function render() {
   if (performanceOnly) return;
   for(const kind of ['fp','fn']) $('#case-'+kind).setAttribute('aria-pressed',String(state.view===kind));
-  { const [,predCol]=columns[selection()[2]]; const fpCount=current.rows.filter(r=>r[1]===0&&r[predCol]===1).length, fnCount=current.rows.filter(r=>r[1]===1&&r[predCol]===0).length; $('#case-fp').textContent=`誤報（${format(fpCount)}）`; $('#case-fn').textContent=`漏掉（${format(fnCount)}）`; }
+  { const [,predCol]=columns[selection()[2]]; const fpCount=current.rows.filter(r=>r[1]===0&&r[predCol]===1).length, fnCount=current.rows.filter(r=>r[1]===1&&r[predCol]===0).length; 
+    if(mode==='errors'){
+      // 誤判案例：誤報／漏掉做成兩張大卡片，點卡片切換下方清單。
+      const alerts=current.rows.filter(r=>r[predCol]===1).length, positives=current.rows.filter(r=>r[1]===1).length;
+      const card=(label,count,desc,total)=>`<span class="case-label">${label}</span><strong class="case-count">${format(count)}</strong><span class="case-desc">${desc}</span><span class="case-total">${total}</span>`;
+      $('#case-fp').innerHTML=card('誤報',fpCount,'模型提示了，但帳戶未標記','提示帳戶共 '+format(alerts)+' 個');
+      $('#case-fn').innerHTML=card('漏掉',fnCount,'帳戶有標記，但模型沒有提示','有標記帳戶共 '+format(positives)+' 個');
+    } else { $('#case-fp').textContent=`誤報（${format(fpCount)}）`; $('#case-fn').textContent=`漏掉（${format(fnCount)}）`; }
+  }
   for (const view of ['trend','alerts','queue']) $('#'+view).setAttribute('aria-pressed',String(state.view===view));
   $('#timeline').hidden=state.view!=='trend';
   $('#review').hidden=state.view==='trend';

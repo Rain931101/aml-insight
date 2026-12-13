@@ -70,3 +70,17 @@ body[data-task=notes] .evidence-layout>:not(#dashboard){display:none!important}
 #import-notes .review-section{margin:22px 0 8px;font-size:1.05rem}
 #import-notes .review-actions{white-space:nowrap}
 #import-notes .review-actions .textbutton+.textbutton{margin-left:10px}
+
+/* 2026-12-14 誤判案例：不再顯示與「模型準確度」相同的四張統計卡；改用「誤報／漏掉」兩張大卡片切換下方清單。 */
+body[data-desk][data-task=errors] #dashboard>#stats{display:none}
+body[data-task=errors] #review-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:4px 0 16px}
+body[data-task=errors] #review-controls>button{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:4px;width:auto;height:auto;min-height:0;margin:0;padding:18px 20px;border:2px solid transparent;border-radius:21px;background:#f7f8f4;color:#1f2a1c;font:inherit;text-align:left;white-space:normal;box-shadow:none;cursor:pointer;transition:border-color .15s ease,background-color .15s ease}
+body[data-task=errors] #review-controls>button:hover{border-color:#b9c9a8}
+body[data-task=errors] #review-controls>button[aria-pressed=true]{background:#f8dc80;border-color:#304724}
+body[data-task=errors] #review-controls>button:focus-visible{outline:3px solid #7354a4;outline-offset:3px}
+body[data-task=errors] #review-controls .case-label{font-size:16px;font-weight:700;color:#304724}
+body[data-task=errors] #review-controls .case-count{font-size:clamp(34px,4.4vw,56px);font-weight:700;line-height:1.05;color:#1f2a1c}
+body[data-task=errors] #review-controls .case-desc{font-size:15px;line-height:1.45;color:#3d4b37}
+body[data-task=errors] #review-controls .case-total{font-size:13px;color:#5d6d55}
+@media(max-width:600px){body[data-task=errors] #review-controls{gap:8px}body[data-task=errors] #review-controls>button{padding:14px}body[data-task=errors] #review-controls .case-desc{font-size:14px}}
+@media(prefers-reduced-motion:reduce){body[data-task=errors] #review-controls>button{transition:none}}
