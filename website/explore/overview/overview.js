@@ -13,7 +13,7 @@ if (performanceOnly) document.querySelector('h1 + p').textContent = '比較固�
 
 function setupResearchVersions(){
  if(!performanceOnly){
-   // 誤判案例與查核紀錄只用 E1 定稿資料，不顯示版本切換；探索性補強請到「模型準確度」查看。
+   // 誤判案例與查核紀錄只用主要結果的資料，不顯示版本切換；延伸研究請到「模型準確度」查看。
    $('#research-versions').hidden=true;$('#research-version-help').hidden=true;
    return;
  }
@@ -25,7 +25,7 @@ function setupResearchVersions(){
    const extension=version==='extension';extra.hidden=!extension;
    for(const element of [$('#evaluation-controls'),$('#stats'),$('.performance'),$('#plain-summary'),$('#model-details')])element.hidden=extension;
    $('#status').hidden=extension;
-   $('#research-version-help').textContent=extension?'延伸研究（探索性補強，2026-11-23 之後）：每個區塊使用各自標示的資料與模型設定，不能與主要結果混成同一次結果。':'主要結果（E1 定稿，2026-11-16 封存）：下方指標、查核量與方法比較都使用上方相同設定。';
+   $('#research-version-help').textContent=extension?'延伸研究（2026-11-23 之後的追加實驗）：每個區塊使用各自標示的資料與模型設定，不能與主要結果混成同一次結果。':'主要結果（2026-11-16 封存）：下方指標、查核量與方法比較都使用上方相同設定。';
    document.querySelector('h1').textContent=extension?'延伸研究':'模型抓得到多少？';
    document.querySelector('h1 + p').textContent=extension?'依各項原始紀錄檢查跨資料與時間轉移的限制。':'比較同一組封存測試的表現與有限查核量的效益。';
    for(const b of document.querySelectorAll('[data-research-version]'))b.setAttribute('aria-pressed',String(b.dataset.researchVersion===version));
@@ -91,7 +91,7 @@ function showDrafts(){
    const q=v=>'"'+String(v).replaceAll('"','""')+'"';
    const rows=[['account','data','data_sha256','model_version','status','note','evidence','updated','page'],
      ...all.map(d=>[d.account,d.source,d.sha,d.version,d.status,d.note,d.evidence,d.updated,'查核清單']),
-     ...errors.list.map(d=>[d.account,'E1 封存測試組',`${d.setting} / seed ${d.seed}`,errorModelName[d.model]||d.model,d.status,d.note,'','','誤判案例'])];
+     ...errors.list.map(d=>[d.account,'主要結果測試組',`${d.setting} / seed ${d.seed}`,errorModelName[d.model]||d.model,d.status,d.note,'','','誤判案例'])];
    const blob=new Blob(['﻿'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv;charset=utf-8'});
    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='aml-review-records.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
  };
@@ -125,7 +125,7 @@ function showDrafts(){
    const body=document.createElement('tbody');
    for(const d of rows){
      const tr=document.createElement('tr');
-     tr.append(cell('#'+d.account),cell(`E1 封存測試組 · ${d.setting} · seed ${d.seed} · ${errorModelName[d.model]||d.model}`),cell(d.status,'review-state review-'+reviewStates.indexOf(d.status)),cell(d.note||'—'));
+     tr.append(cell('#'+d.account),cell(`主要結果測試組 · ${d.setting} · seed ${d.seed} · ${errorModelName[d.model]||d.model}`),cell(d.status,'review-state review-'+reviewStates.indexOf(d.status)),cell(d.note||'—'));
      const action=document.createElement('td');action.className='review-actions';
      const open=document.createElement('a');open.className='textbutton';open.textContent='到誤判案例';
      open.href='./?mode=errors&setting='+encodeURIComponent(d.setting)+'&seed='+encodeURIComponent(d.seed)+'&model='+encodeURIComponent(d.model);
@@ -136,7 +136,7 @@ function showDrafts(){
    if(!rows.length)body.innerHTML='<tr><td colspan="5">沒有符合這個狀態的帳戶。</td></tr>';
    table.append(body);wrap.append(table);area.append(wrap);
  }
- const note=document.createElement('p');note.className='review-foot';note.textContent='紀錄只存在這個瀏覽器，不會上傳或同步到其他裝置。要修改備註，請回到「開始分析」的查核清單或「誤判案例」打開該帳戶；兩邊的紀錄分開保存，因為誤判案例使用 E1 封存測試結果，查核清單使用你匯入或試查的資料。換電腦或清除瀏覽器資料前，請先匯出。';area.append(note);
+ const note=document.createElement('p');note.className='review-foot';note.textContent='紀錄只存在這個瀏覽器，不會上傳或同步到其他裝置。要修改備註，請回到「開始分析」的查核清單或「誤判案例」打開該帳戶；兩邊的紀錄分開保存，因為誤判案例使用主要結果的測試組，查核清單使用你匯入或試查的資料。換電腦或清除瀏覽器資料前，請先匯出。';area.append(note);
 }
 if(mode==='notes'){$('#dashboard').hidden=false;showDrafts();window.addEventListener('storage',showDrafts);}
 const pageSize = 20;
@@ -178,7 +178,7 @@ function populate() {
   const positives = current.rows.filter(row => row[1] === 1).length;
   const alerts = current.rows.filter(row => row[columns[model][1]] === 1).length;
   $('#stats').innerHTML = [['測試帳戶',current.rows.length],['有標記／未標記',format(positives)+' / '+format(current.rows.length-positives)],['相關交易',edges.length],['提示帳戶',alerts]].map(([label,value]) => `<div class="stat"><span>${label}</span><strong>${typeof value === 'number' ? format(value) : value}</strong></div>`).join('');
-  $('#status').textContent = `2026-11-16 封存 E1 ${setting} · seed ${seed} · 門檻 ${current.metrics[model].threshold.toFixed(5)} · 測試帳戶標記`;
+  $('#status').textContent = `主要結果（2026-11-16 封存）· ${setting} · seed ${seed} · 門檻 ${current.metrics[model].threshold.toFixed(5)} · 測試帳戶標記`;
   const [[tn, fp], [fn, tp]] = current.metrics[model].confusion_matrix;
   $('#plain-summary').textContent=format(tp+fn)+' 個有標記帳戶中，找到 '+format(tp)+' 個、漏掉 '+format(fn)+' 個，另有 '+format(fp)+' 個誤報。資料來源為所選封存測試組。';
   const pct = n => (100*n).toFixed(2)+'%';
@@ -217,7 +217,7 @@ function populate() {
     const b=document.createElement('button');b.className='outline';b.textContent=label+' '+n+' 戶';b.onclick=()=>review(kind);return b;
   }));
   }
-  const source=$('#run-source');source.textContent='封存研究測試組 · E1 '+setting+' · seed '+seed+' · '+modelName[model]+' ';
+  const source=$('#run-source');source.textContent='封存研究測試組 · 主要結果 '+setting+' · seed '+seed+' · '+modelName[model]+' ';
   const inspect=document.createElement('button');inspect.className='outline';inspect.textContent='查看這次訓練與選參紀錄';source.append(inspect);
   inspect.id='inspect-run';inspect.onclick=async()=>{const area=$('#run-detail');area.textContent='讀取中…';
     try{const response=await fetch('./run-records.json');if(!response.ok)throw Error();const run=(await response.json())[setting+'-'+seed];if(selection().join()!==[setting,seed,model].join())return;
@@ -398,7 +398,7 @@ try {
 function openTestCase(row){
   const [setting,seed,model]=selection(),[score,pred]=columns[model],id=row[0];
   const facts=[
-    ['資料來源',`封存 E1 測試組 · ${setting} · seed ${seed}`],['模型',modelName[model]],
+    ['資料來源',`主要結果測試組（封存）· ${setting} · seed ${seed}`],['模型',modelName[model]],
     ['帳戶標記',Number(row[1])===1?'有標記':'未標記'],['模型判定',row[pred]?'有提示':'未提示'],
     ['模型分數／門檻',fmtScore(row[score])+'／'+current.metrics[model].threshold.toFixed(5)]
   ];

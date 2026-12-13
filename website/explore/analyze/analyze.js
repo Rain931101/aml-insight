@@ -20,7 +20,7 @@ function medianNote(k){const m=featureMedian(k);if(m==null)return '';const text=
 function fmtFeature(k,v){if(intFeatures.has(k)&&Number.isInteger(v))return v.toLocaleString('zh-TW');if(stepFeatures.has(k))return v.toFixed(3)+' 時間步';return v.toFixed(3);}
 // 帳戶明細的上一個／下一個：依目前排序與篩選前後切換。
 // 顯示用的中文版本名稱；result.version 本身仍是儲存鍵的一部分，不能改。
-function versionLabel(v){return String(v||'').replace('S2 full','S2（不提供金額特徵）· 完整圖與特徵（未做消融）').replace('exploratory snapshot inference','探索性補強模型 · 對完整研究快照推論')}
+function versionLabel(v){return String(v||'').replace('S2 full','S2（不提供金額特徵）· 完整圖與特徵（未做消融）').replace('exploratory snapshot inference','延伸研究模型 · 對完整研究快照推論')}
 let navIndex=0;
 function markCurrentRow(scroll=false){const open=$('#account-dialog').open&&selected;$$('#result-rows tr').forEach(tr=>{const on=!!open&&tr.querySelector('.idbutton')?.dataset.account===String(selected.nodeid);tr.classList.toggle('current-row',on);if(on){tr.setAttribute('aria-current','true');if(scroll&&!$('#account-dialog').matches(':modal'))tr.scrollIntoView({block:'nearest'})}else tr.removeAttribute('aria-current')})}
 function updateAccountNav(){const list=ranked(),i=list.findIndex(r=>r.nodeid===selected.nodeid);if(i>=0)navIndex=i;$('#account-position').textContent=i>=0?`第 ${i+1} / ${list.length} 個`:`已不在目前篩選中（共 ${list.length} 個）`;$('#prev-account').disabled=i>=0?i===0:navIndex<=0;$('#next-account').disabled=i>=0?i===list.length-1:navIndex>=list.length;}
@@ -179,7 +179,7 @@ function testSummary(){
   const pos=rows.filter(r=>splitInfo.positive.has(r.nodeid)).length;
   const part=m=>{const tp=rows.filter(r=>r[m+'_pred']&&splitInfo.positive.has(r.nodeid)).length,fp=rows.filter(r=>r[m+'_pred']&&!splitInfo.positive.has(r.nodeid)).length;return `找到 ${tp} / ${pos}、誤報 ${fp}`};
   const others=result.rows.length-rows.length;
-  return `<details><summary>測試組標記與兩個模型的核對結果</summary><h3>測試組帳戶的評估結果</h3><p>測試帳戶 ${rows.length.toLocaleString()} 個，其中 ${pos} 個有標記。GraphSAGE：${part('graphsage')}；XGBoost：${part('xgboost')}。</p><p class="sourcesline">其餘 ${others.toLocaleString()} 個是訓練組或驗證組帳戶，模型在訓練、選參時已看過，分數偏高是預期現象，不能當成效能證據。本頁使用 2026-11-23 探索性補強模型；E1 定稿結果請看「模型準確度」頁。切分依 seed 0，<a href="research-split.json" download>下載切分紀錄</a>。</p></details>`;
+  return `<details><summary>測試組標記與兩個模型的核對結果</summary><h3>測試組帳戶的評估結果</h3><p>測試帳戶 ${rows.length.toLocaleString()} 個，其中 ${pos} 個有標記。GraphSAGE：${part('graphsage')}；XGBoost：${part('xgboost')}。</p><p class="sourcesline">其餘 ${others.toLocaleString()} 個是訓練組或驗證組帳戶，模型在訓練、選參時已看過，分數偏高是預期現象，不能當成效能證據。本頁使用延伸研究的模型（2026-11-23）；主要結果請看「模型準確度」頁。切分依 seed 0，<a href="research-split.json" download>下載切分紀錄</a>。</p></details>`;
 }
 function presentFinding() {
   $('#result-source').textContent=sourceName();if($('#account-dialog').open)$('#account-dialog').close();
