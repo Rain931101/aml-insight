@@ -22,7 +22,7 @@ function setupResearchVersions(){
      target.searchParams.set('research','extension');
      link.href=target.href;link.textContent=button.textContent;link.className='research-version-link';button.replaceWith(link);
      $('#research-version-help').hidden=false;
-     $('#research-version-help').textContent='誤判案例使用 E1 封存結果；補充研究按鈕會開啟另一組研究的資料比較，不會改動目前案例。';
+     $('#research-version-help').textContent='誤判案例使用 E1 定稿結果；「探索性補強」連結會開啟另一組研究的資料比較，不會改動目前案例。';
    }
    return;
  }
@@ -34,9 +34,9 @@ function setupResearchVersions(){
    const extension=version==='extension';extra.hidden=!extension;
    for(const element of [$('#evaluation-controls'),$('#stats'),$('.performance'),$('#plain-summary'),$('#model-details')])element.hidden=extension;
    $('#status').hidden=extension;
-   $('#research-version-help').textContent=extension?'補充研究：每個區塊使用各自標示的資料與模型設定，不能與 E1 混成同一次結果。':'E1 封存評估：下方指標、查核量與方法比較都使用上方相同設定。';
-   document.querySelector('h1').textContent=extension?'補充研究與資料比較':'模型抓得到多少？';
-   document.querySelector('.eyebrow').textContent=extension?'補充研究 · 2026-11-23':'E1 封存評估 · 2026-11-16';
+   $('#research-version-help').textContent=extension?'探索性補強：每個區塊使用各自標示的資料與模型設定，不能與 E1 混成同一次結果。':'E1 封存評估：下方指標、查核量與方法比較都使用上方相同設定。';
+   document.querySelector('h1').textContent=extension?'探索性補強與資料比較':'模型抓得到多少？';
+   document.querySelector('.eyebrow').textContent=extension?'探索性補強 · 2026-11-23':'E1 封存評估 · 2026-11-16';
    document.querySelector('h1 + p').textContent=extension?'依各項原始紀錄檢查跨資料與時間轉移的限制。':'比較同一組封存測試的表現與有限查核量的效益。';
    for(const b of document.querySelectorAll('[data-research-version]'))b.setAttribute('aria-pressed',String(b.dataset.researchVersion===version));
    const u=new URL(location.href);if(extension)u.searchParams.set('research','extension');else{u.searchParams.delete('research');u.hash='';}history.replaceState({},'',u);
@@ -110,7 +110,9 @@ if(mode==='notes'){$('#dashboard').hidden=false;showDrafts();window.addEventList
 const pageSize = 20;
 let evaluation, network, current, edges, bins;
 let notes = {};
-try { notes = JSON.parse(localStorage.getItem('aml-overview-review-v1')) || {}; } catch {}
+// 舊版狀態「已檢視」與查核清單的「已查看」統一
+const normalizeNotes = value => { for (const n of Object.values(value)) if (n && n.status === '已檢視') n.status = '已查看'; return value; };
+try { notes = normalizeNotes(JSON.parse(localStorage.getItem('aml-overview-review-v1')) || {}); } catch {}
 const selection = () => [$('#setting').value, $('#seed').value, $('#model').value];
 const key = id => [...selection(),id].join('/');
 const table = (headers, values) => {
@@ -242,18 +244,18 @@ function saveNote(id,status,observation) {
   if (!status && !observation) delete notes[noteKey];
   else notes[noteKey]={status,observation};
   try { localStorage.setItem('aml-overview-review-v1',JSON.stringify(notes)); }
-  catch { if(old) notes[noteKey]=old; else delete notes[noteKey]; alert('無法保存檢視紀錄。'); return false; }
+  catch { if(old) notes[noteKey]=old; else delete notes[noteKey]; alert('無法保存查核狀態與備註。'); return false; }
   return true;
 }
 window.addEventListener('storage', event=>{
   if(event.key!==null && event.key!=='aml-overview-review-v1') return;
-  try { notes=JSON.parse(localStorage.getItem('aml-overview-review-v1'))||{}; } catch {}
+  try { notes=normalizeNotes(JSON.parse(localStorage.getItem('aml-overview-review-v1'))||{}); } catch {}
   if(current && state.view==='queue') render();
 });
 function reviewEmpty(){
   const panel=document.createElement('div');
   if(state.view!=='queue'){panel.textContent='這個模型與切分目前沒有符合的帳戶。';return panel;}
-  panel.textContent='此模型與切分尚無已儲存的檢視紀錄。紀錄保存在目前的瀏覽器。';
+  panel.textContent='此模型與切分還沒有加入的帳戶。查核狀態與備註保存在目前的瀏覽器。';
   const groups=new Set(Object.keys(notes).map(key=>key.split('/').slice(0,3).join('/')));
   for(const group of groups){
     const [setting,seed,model]=group.split('/');
@@ -264,7 +266,7 @@ function reviewEmpty(){
     panel.append(document.createElement('br'),button);
   }
   const start=document.createElement('button');
-  start.className='outline';start.textContent='從模型提示清單開始';
+  start.className='outline';start.textContent='從提示帳戶開始';
   start.onclick=()=>{state.view='alerts';state.page=0;render();$('#review-title').focus();};
   panel.append(document.createElement('br'),start);
   return panel;
@@ -284,15 +286,15 @@ function render() {
   }
   const all=reviewRows(), pages=Math.max(1,Math.ceil(all.length/pageSize));
   state.page=Math.min(state.page,pages-1);
-  $('#review-title').textContent=({budget:'依查核量排序的帳戶',tp:'提示且有標記的帳戶',queue:'我的檢視清單',fp:'誤報案例：模型提示、帳戶未標記',fn:'漏掉案例：模型未提示、帳戶有標記'})[state.view]||'門檻提示清單';
+  $('#review-title').textContent=({budget:'依查核量排序的帳戶',tp:'提示且有標記的帳戶',queue:'我加入的帳戶',fp:'誤報案例：模型提示、帳戶未標記',fn:'漏掉案例：模型未提示、帳戶有標記'})[state.view]||'提示帳戶';
   const [score]=columns[selection()[2]];
-  $('#rows').replaceChildren(all.length ? table(['帳戶','模型分數','檢視狀態','證據與備註','操作'],all.slice(state.page*pageSize,(state.page+1)*pageSize).map(row=>{
+  $('#rows').replaceChildren(all.length ? table(['帳戶','模型分數','查核狀態','備註','操作'],all.slice(state.page*pageSize,(state.page+1)*pageSize).map(row=>{
     const id=row[0], saved=notes[key(id)] || {};
-    const select=document.createElement('select'); select.setAttribute('aria-label',`帳戶 ${id} 檢視狀態`);
-    for (const status of ['', '待查','已檢視','需補資料']) select.add(new Option(status||'未加入',status));
+    const select=document.createElement('select'); select.setAttribute('aria-label',`帳戶 ${id} 查核狀態`);
+    for (const status of ['', '待查','已查看','需補資料']) select.add(new Option(status||'未加入',status));
     select.value=saved.status||'';
     const textarea=document.createElement('textarea'); textarea.rows=2; textarea.maxLength=1000;
-    textarea.setAttribute('aria-label',`帳戶 ${id} 證據與備註`); textarea.value=saved.observation||'';
+    textarea.setAttribute('aria-label',`帳戶 ${id} 備註`); textarea.value=saved.observation||'';
     const button=document.createElement('button'); button.className='outline'; button.textContent='儲存';
     button.onclick=()=>{if(saveNote(id,select.value,textarea.value.trim())){if(state.view==='queue'&&!notes[key(id)])render();else button.textContent='已儲存';}};
     const inspect=document.createElement('button');inspect.className='outline';inspect.textContent='#'+id;
