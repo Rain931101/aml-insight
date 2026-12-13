@@ -47,7 +47,7 @@ function setupResearchVersions(){
 setupResearchVersions();
 const state = {view:mode==='errors'?'fn':mode==='notes'?'queue':'trend', step:1, page:0};
 document.body.dataset.task=mode||'performance';
-if(mode){document.querySelector('h1').textContent=mode==='errors'?'誤判案例':'查核紀錄';document.querySelector('h1 + p').textContent=mode==='errors'?'查看模型誤報與漏掉的測試帳戶，再從交易證據核對。':'你在「查核清單」看過的帳戶都會列在這裡：查核狀態、備註與引用的交易。';}
+if(mode){document.querySelector('h1').textContent=mode==='errors'?'誤判案例':'查核紀錄';document.querySelector('h1 + p').textContent=mode==='errors'?'查看模型誤報與漏掉的測試帳戶，再從交易證據核對。':'你在「查核清單」與「誤判案例」查過的帳戶都會列在這裡：查核狀態、備註與引用的交易。';}
 for(const kind of ['fp','fn']) $('#case-'+kind).onclick=()=>{state.view=kind;state.page=0;render();};
 // 查核紀錄: every account the user reviewed on 查核清單 (saved in this browser as aml-case/<sha>/<version>/<id>).
 const reviewStates=['待查','已查看','需補資料'];
@@ -62,49 +62,91 @@ function readDrafts(){
  return list.sort((a,b)=>(b.updated||'').localeCompare(a.updated||'')||Number(a.account)-Number(b.account));
 }
 function cell(text,className){const td=document.createElement('td');td.textContent=text;if(className)td.className=className;return td;}
+// 誤判案例 的查核狀態與備註（aml-overview-review-v1，鍵為 setting/seed/model/帳戶）；與查核清單分開保存。
+const errorStoreKey='aml-overview-review-v1';
+const errorModelName={graphsage:'GraphSAGE',xgboost:'XGBoost',rule_based:'規則式'};
+function readErrorReviews(){
+ let store={};try{store=JSON.parse(localStorage.getItem(errorStoreKey))||{};}catch{return {store:{},list:[]}}
+ const list=[];
+ for(const [key,n] of Object.entries(store)){
+   if(!n||typeof n!=='object')continue;
+   const [setting,seed,model,account]=key.split('/');
+   if(account===undefined)continue;
+   const status=n.status==='已檢視'?'已查看':(n.status||'');
+   list.push({key,setting,seed,model,account,status:status||'未設定',note:n.observation||''});
+ }
+ return {store,list:list.sort((a,b)=>a.key.localeCompare(b.key,undefined,{numeric:true}))};
+}
 function showDrafts(){
  const area=$('#import-notes');area.replaceChildren();
- const all=readDrafts(),filter=area.dataset.filter||'';
+ const all=readDrafts(),errors=readErrorReviews(),filter=area.dataset.filter||'';
  const head=document.createElement('div');head.className='panelhead';
  const title=document.createElement('h2');title.textContent='我查過的帳戶';head.append(title);
  const back=document.createElement('a');back.href='../analyze/?ui=workspace4';back.className='review-back';back.textContent='回到查核清單';head.append(back);
  area.append(head);
- if(!all.length){
+ if(!all.length&&!errors.list.length){
    const empty=document.createElement('p');empty.className='review-empty';
-   empty.textContent='還沒有查核紀錄。到「查核清單」打開帳戶，設定查核狀態、寫備註或引用交易後，就會出現在這裡。';
+   empty.textContent='還沒有查核紀錄。到「查核清單」打開帳戶，設定查核狀態、寫備註或引用交易後，就會出現在這裡；在「誤判案例」設定的查核狀態也會列出。';
    area.append(empty);return;
  }
+ const total=all.length+errors.list.length;
  const counts=document.createElement('div');counts.className='review-counts';
  const select=document.createElement('select');select.id='review-status-filter';select.setAttribute('aria-label','依查核狀態篩選');
- select.add(new Option('全部狀態（'+all.length+'）',''));
- for(const s of reviewStates){const n=all.filter(d=>d.status===s).length;select.add(new Option(s+'（'+n+'）',s));}
+ select.add(new Option('全部狀態（'+total+'）',''));
+ for(const s of reviewStates){const n=all.filter(d=>d.status===s).length+errors.list.filter(d=>d.status===s).length;select.add(new Option(s+'（'+n+'）',s));}
  select.value=filter;select.onchange=()=>{area.dataset.filter=select.value;showDrafts();};
  const label=document.createElement('label');label.textContent='查核狀態 ';label.append(select);counts.append(label);
  const exportBtn=document.createElement('button');exportBtn.className='outline';exportBtn.textContent='匯出查核紀錄 CSV';
  exportBtn.onclick=()=>{
    const q=v=>'"'+String(v).replaceAll('"','""')+'"';
-   const rows=[['account','data','data_sha256','model_version','status','note','evidence','updated'],...all.map(d=>[d.account,d.source,d.sha,d.version,d.status,d.note,d.evidence,d.updated])];
-   const blob=new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv;charset=utf-8'});
+   const rows=[['account','data','data_sha256','model_version','status','note','evidence','updated','page'],
+     ...all.map(d=>[d.account,d.source,d.sha,d.version,d.status,d.note,d.evidence,d.updated,'查核清單']),
+     ...errors.list.map(d=>[d.account,'E1 封存測試組',`${d.setting} / seed ${d.seed}`,errorModelName[d.model]||d.model,d.status,d.note,'','','誤判案例'])];
+   const blob=new Blob(['﻿'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv;charset=utf-8'});
    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='aml-review-records.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
  };
  const clearBtn=document.createElement('button');clearBtn.className='textbutton';clearBtn.textContent='清除全部紀錄';
- clearBtn.onclick=()=>{if(!confirm('要刪除這個瀏覽器裡全部 '+all.length+' 筆查核紀錄嗎？刪除後無法復原。'))return;for(const d of all)localStorage.removeItem(d.key);showDrafts();};
+ clearBtn.onclick=()=>{if(!confirm('要刪除這個瀏覽器裡全部 '+total+' 筆查核紀錄（含誤判案例）嗎？刪除後無法復原。'))return;for(const d of all)localStorage.removeItem(d.key);localStorage.removeItem(errorStoreKey);showDrafts();};
  counts.append(exportBtn,clearBtn);area.append(counts);
- const rows=filter?all.filter(d=>d.status===filter):all;
- const wrap=document.createElement('div');wrap.className='tablewrap';
- const table=document.createElement('table');table.className='review-table';
- table.innerHTML='<thead><tr><th>帳戶</th><th>資料</th><th>查核狀態</th><th>備註</th><th>引用的交易</th><th>最後更新</th><th>操作</th></tr></thead>';
- const body=document.createElement('tbody');
- for(const d of rows){
-   const tr=document.createElement('tr');
-   tr.append(cell('#'+d.account),cell(d.source||('資料指紋 '+d.sha.slice(0,8))),cell(d.status,'review-state review-'+reviewStates.indexOf(d.status)),cell(d.note||'—'),cell(d.evidence||'—','review-evidence'),cell(d.updated?new Date(d.updated).toLocaleString('zh-TW',{hour12:false}):'—'));
-   const action=document.createElement('td');const del=document.createElement('button');del.className='textbutton';del.textContent='刪除';del.setAttribute('aria-label','刪除帳戶 #'+d.account+' 的查核紀錄');
-   del.onclick=()=>{if(!confirm('要刪除帳戶 #'+d.account+' 的查核紀錄嗎？'))return;localStorage.removeItem(d.key);showDrafts();};
-   action.append(del);tr.append(action);body.append(tr);
+ const section=(text)=>{const h=document.createElement('h3');h.className='review-section';h.textContent=text;area.append(h);};
+ if(all.length){
+   if(errors.list.length)section('查核清單（'+all.length+'）');
+   const rows=filter?all.filter(d=>d.status===filter):all;
+   const wrap=document.createElement('div');wrap.className='tablewrap';
+   const table=document.createElement('table');table.className='review-table';
+   table.innerHTML='<thead><tr><th>帳戶</th><th>資料</th><th>查核狀態</th><th>備註</th><th>引用的交易</th><th>最後更新</th><th>操作</th></tr></thead>';
+   const body=document.createElement('tbody');
+   for(const d of rows){
+     const tr=document.createElement('tr');
+     tr.append(cell('#'+d.account),cell(d.source||('資料指紋 '+d.sha.slice(0,8))),cell(d.status,'review-state review-'+reviewStates.indexOf(d.status)),cell(d.note||'—'),cell(d.evidence||'—','review-evidence'),cell(d.updated?new Date(d.updated).toLocaleString('zh-TW',{hour12:false}):'—'));
+     const action=document.createElement('td');const del=document.createElement('button');del.className='textbutton';del.textContent='刪除';del.setAttribute('aria-label','刪除帳戶 #'+d.account+' 的查核紀錄');
+     del.onclick=()=>{if(!confirm('要刪除帳戶 #'+d.account+' 的查核紀錄嗎？'))return;localStorage.removeItem(d.key);showDrafts();};
+     action.append(del);tr.append(action);body.append(tr);
+   }
+   if(!rows.length)body.innerHTML='<tr><td colspan="7">沒有符合這個狀態的帳戶。</td></tr>';
+   table.append(body);wrap.append(table);area.append(wrap);
  }
- if(!rows.length)body.innerHTML='<tr><td colspan="7">沒有符合這個狀態的帳戶。</td></tr>';
- table.append(body);wrap.append(table);area.append(wrap);
- const note=document.createElement('p');note.className='review-foot';note.textContent='紀錄只存在這個瀏覽器，不會上傳或同步到其他裝置；要修改備註請回到查核清單打開該帳戶。換電腦或清除瀏覽器資料前，請先匯出。';area.append(note);
+ if(errors.list.length){
+   section('誤判案例（'+errors.list.length+'）');
+   const rows=filter?errors.list.filter(d=>d.status===filter):errors.list;
+   const wrap=document.createElement('div');wrap.className='tablewrap';
+   const table=document.createElement('table');table.className='review-table';
+   table.innerHTML='<thead><tr><th>帳戶</th><th>資料</th><th>查核狀態</th><th>備註</th><th>操作</th></tr></thead>';
+   const body=document.createElement('tbody');
+   for(const d of rows){
+     const tr=document.createElement('tr');
+     tr.append(cell('#'+d.account),cell(`E1 封存測試組 · ${d.setting} · seed ${d.seed} · ${errorModelName[d.model]||d.model}`),cell(d.status,'review-state review-'+reviewStates.indexOf(d.status)),cell(d.note||'—'));
+     const action=document.createElement('td');action.className='review-actions';
+     const open=document.createElement('a');open.className='textbutton';open.textContent='到誤判案例';
+     open.href='./?mode=errors&setting='+encodeURIComponent(d.setting)+'&seed='+encodeURIComponent(d.seed)+'&model='+encodeURIComponent(d.model);
+     const del=document.createElement('button');del.className='textbutton';del.textContent='刪除';del.setAttribute('aria-label','刪除帳戶 #'+d.account+' 的誤判案例查核紀錄');
+     del.onclick=()=>{if(!confirm('要刪除帳戶 #'+d.account+' 在誤判案例的查核紀錄嗎？'))return;const {store}=readErrorReviews();delete store[d.key];localStorage.setItem(errorStoreKey,JSON.stringify(store));showDrafts();};
+     action.append(open,del);tr.append(action);body.append(tr);
+   }
+   if(!rows.length)body.innerHTML='<tr><td colspan="5">沒有符合這個狀態的帳戶。</td></tr>';
+   table.append(body);wrap.append(table);area.append(wrap);
+ }
+ const note=document.createElement('p');note.className='review-foot';note.textContent='紀錄只存在這個瀏覽器，不會上傳或同步到其他裝置。要修改備註，請回到查核清單或誤判案例打開該帳戶；兩邊的紀錄分開保存，因為誤判案例使用 E1 封存測試結果，查核清單使用你匯入或試查的資料。換電腦或清除瀏覽器資料前，請先匯出。';area.append(note);
 }
 if(mode==='notes'){$('#dashboard').hidden=false;showDrafts();window.addEventListener('storage',showDrafts);}
 const pageSize = 20;

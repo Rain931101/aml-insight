@@ -26,3 +26,10 @@
 .analysis summary::after{content:'＋';margin-inline-start:8px;flex:none}.analysis details[open]>summary::after{content:'−'}
 
 .review-badge{display:inline-block;padding:.1rem .5rem;border-radius:999px;font-size:.8125rem;white-space:nowrap;background:#ecebe4;color:#55554d}.review-badge.review-1{background:#e3efd6;color:#3f6b1f}.review-badge.review-2{background:#fbe8c8;color:#8a5200}
+
+/* 帳戶編號可直接打開明細；明細內上一個／下一個 */
+.idbutton{background:none;border:0;padding:0;font:inherit;font-weight:650;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.idbutton:hover,.idbutton:focus-visible{color:var(--accent,#3f6212)}
+.accountnav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0;padding:8px 16px 0}
+.accountnav span{color:var(--muted,#66665e);font-size:.9rem;text-align:center;flex:1}
+.accountnav button:disabled{opacity:.45;cursor:default}
