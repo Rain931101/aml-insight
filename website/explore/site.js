@@ -81,7 +81,6 @@ helperButton.className = 'helper-fab';
 helperButton.setAttribute('aria-label', '名詞小幫手');
 helperButton.setAttribute('aria-controls', 'helper-panel');
 helperButton.setAttribute('aria-expanded', 'false');
-helperButton.title = '名詞小幫手';
 helperButton.innerHTML = '<span class="helper-fab-icon" aria-hidden="true">?</span>';
 const glossary = document.createElement('dialog');
 glossary.className = 'helper-panel';
@@ -136,7 +135,14 @@ function filterGlossary() {
 glossarySearch.addEventListener('input', filterGlossary);
 filterGlossary();
 glossary.append(glossaryHead, glossarySearch, glossaryCount, glossaryList, glossaryEmpty);
-document.body.append(glossary, helperButton);
+// 滑鼠移到問號上（或用鍵盤移到按鈕）時，在按鈕左邊跳出「需要幫忙嗎？」對話泡泡。
+const helperTip = document.createElement('div');
+helperTip.className = 'helper-tip';
+helperTip.setAttribute('aria-hidden', 'true');
+helperTip.textContent = '需要幫忙嗎？';
+document.body.append(glossary, helperButton, helperTip);
+helperButton.addEventListener('pointerleave', () => helperButton.classList.remove('tip-quiet'));
+helperButton.addEventListener('blur', () => helperButton.classList.remove('tip-quiet'));
 function openHelper() {
   glossary.show();
   helperButton.setAttribute('aria-expanded', 'true');
@@ -145,6 +151,8 @@ function openHelper() {
 helperButton.onclick = () => glossary.open ? glossary.close() : openHelper();
 glossary.addEventListener('close', () => {
   helperButton.setAttribute('aria-expanded', 'false');
+  // 剛用完小幫手、焦點回到按鈕時先不跳「需要幫忙嗎？」，等滑鼠離開或焦點移走再恢復。
+  helperButton.classList.add('tip-quiet');
   if (glossary.contains(document.activeElement) || document.activeElement === document.body) helperButton.focus();
 });
 glossary.addEventListener('keydown', event => {

@@ -74,13 +74,54 @@
 .helper-empty{margin:4px 20px 20px;color:#6b7a62}
 .helper-panel :focus-visible{outline-color:#3f6212}
 
+/* 2026-12-14：滑鼠移到問號（或鍵盤聚焦）時，在按鈕左邊跳出「需要幫忙嗎？」對話泡泡；清單打開時不顯示。 */
+.helper-tip{
+  position:fixed;
+  right:calc(max(20px,env(safe-area-inset-right)) + 70px);
+  bottom:calc(max(20px,env(safe-area-inset-bottom)) + 11px);
+  z-index:31;
+  padding:9px 14px;
+  border-radius:12px;
+  background:#fff;
+  color:#19332a;
+  font-size:15px;
+  font-weight:650;
+  line-height:1.3;
+  white-space:nowrap;
+  border:1px solid #d4dfd0;
+  box-shadow:0 6px 18px #1225192e;
+  pointer-events:none;
+  opacity:0;
+  visibility:hidden;
+  transform:translateX(6px);
+  transition:opacity .15s ease,transform .15s ease,visibility 0s linear .15s;
+}
+.helper-tip::after{
+  content:"";
+  position:absolute;
+  top:50%;
+  right:-7px;
+  width:12px;
+  height:12px;
+  background:#fff;
+  border-top:1px solid #d4dfd0;
+  border-right:1px solid #d4dfd0;
+  transform:translateY(-50%) rotate(45deg);
+}
+@media (hover:hover){
+  .helper-fab:hover:not([aria-expanded=true]):not(.tip-quiet) + .helper-tip{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+}
+.helper-fab:focus-visible:not([aria-expanded=true]):not(.tip-quiet) + .helper-tip{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+
 @media (max-width:600px){
+  .helper-tip{right:calc(max(14px,env(safe-area-inset-right)) + 62px);bottom:calc(max(14px,env(safe-area-inset-bottom)) + 8px);font-size:14px}
   .helper-fab{width:52px;height:52px;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom))}
   .helper-fab-icon{font-size:25px}
   .helper-panel{inset:auto 12px calc(max(14px,env(safe-area-inset-bottom)) + 62px) 12px;width:auto;max-height:min(68vh,520px)}
 }
 @media (prefers-reduced-motion:reduce){
-  .helper-fab,.helper-panel[open]{transition:none;animation:none}
+  .helper-fab,.helper-panel[open],.helper-tip{transition:none;animation:none}
+  .helper-tip{transform:none}
   .helper-fab:hover{transform:none}
 }
-@media print{.helper-fab,.helper-panel{display:none!important}}
+@media print{.helper-fab,.helper-panel,.helper-tip{display:none!important}}
