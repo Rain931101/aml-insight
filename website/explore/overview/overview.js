@@ -316,6 +316,7 @@ function reviewEmpty(){
 function render() {
   if (performanceOnly) return;
   for(const kind of ['fp','fn']) $('#case-'+kind).setAttribute('aria-pressed',String(state.view===kind));
+  { const [,predCol]=columns[selection()[2]]; const fpCount=current.rows.filter(r=>r[1]===0&&r[predCol]===1).length, fnCount=current.rows.filter(r=>r[1]===1&&r[predCol]===0).length; $('#case-fp').textContent=`誤報（${format(fpCount)}）`; $('#case-fn').textContent=`漏掉（${format(fnCount)}）`; }
   for (const view of ['trend','alerts','queue']) $('#'+view).setAttribute('aria-pressed',String(state.view===view));
   $('#timeline').hidden=state.view!=='trend';
   $('#review').hidden=state.view==='trend';
@@ -329,8 +330,10 @@ function render() {
   const all=reviewRows(), pages=Math.max(1,Math.ceil(all.length/pageSize));
   state.page=Math.min(state.page,pages-1);
   $('#review-title').textContent=({budget:'依查核量排序的帳戶',tp:'提示且有標記的帳戶',queue:'我加入的帳戶',fp:'誤報案例：模型提示、帳戶未標記',fn:'漏掉案例：模型未提示、帳戶有標記'})[state.view]||'提示帳戶';
-  const [score]=columns[selection()[2]];
-  $('#rows').replaceChildren(all.length ? table(['帳戶','模型分數','查核狀態','備註','操作'],all.slice(state.page*pageSize,(state.page+1)*pageSize).map(row=>{
+  const [score]=columns[selection()[2]], threshold=current.metrics[selection()[2]].threshold;
+  // 與門檻差距：正值＝達到門檻（被提示），負值＝差多少才會被提示。
+  const gap=v=>{const d=v-threshold;return (d>=0?'+':'−')+Math.abs(d).toFixed(5);};
+  $('#rows').replaceChildren(all.length ? table(['帳戶','模型分數','與門檻差距','查核狀態','備註','操作'],all.slice(state.page*pageSize,(state.page+1)*pageSize).map(row=>{
     const id=row[0], saved=notes[key(id)] || {};
     const select=document.createElement('select'); select.setAttribute('aria-label',`帳戶 ${id} 查核狀態`);
     for (const status of ['', '待查','已查看','需補資料']) select.add(new Option(status||'未加入',status));
@@ -341,7 +344,7 @@ function render() {
     button.onclick=()=>{if(saveNote(id,select.value,textarea.value.trim())){if(state.view==='queue'&&!notes[key(id)])render();else button.textContent='已儲存';}};
     const inspect=document.createElement('button');inspect.className='outline';inspect.textContent='#'+id;
     inspect.onclick=()=>openTestCase(row);
-    return [inspect,fmtScore(row[score]),select,textarea,button];
+    return [inspect,fmtScore(row[score]),gap(row[score]),select,textarea,button];
   })) : reviewEmpty());
   $('#page').textContent=`${state.page+1} / ${pages} 頁 · ${all.length} 個帳戶`;
   $('#export').disabled=!all.length;
@@ -355,8 +358,9 @@ $('#step').onchange=e=>{state.step=Number(e.target.value);render();};
 $('#chart').onclick=e=>{const rect=e.target.getBoundingClientRect();state.step=1+Math.round(148*Math.max(0,Math.min(1,(e.clientX-rect.left-55)/(rect.width-75))));render();};
 $('#export').onclick=()=>{
   const [setting,seed,model]=selection(), [score]=columns[model];
-  const rows=[['setting','seed','model','account','score','status','observation'],...reviewRows().map(row=>{
-    const note=notes[key(row[0])]||{}; return [setting,seed,model,row[0],row[score],note.status||'',note.observation||''];
+  const threshold=current.metrics[model].threshold;
+  const rows=[['setting','seed','model','account','score','threshold','status','observation'],...reviewRows().map(row=>{
+    const note=notes[key(row[0])]||{}; return [setting,seed,model,row[0],row[score],threshold,note.status||'',note.observation||''];
   })];
   const csv=rows.map(row=>row.map(value=>{let s=String(value);if(/^[\s]*[=+@-]/.test(s)||/^[\t\r\n]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';}).join(',')).join('\n');
   const url=URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8'}));

@@ -33,3 +33,12 @@
 .accountnav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0;padding:8px 16px 0}
 .accountnav span{color:var(--muted,#66665e);font-size:.9rem;text-align:center;flex:1}
 .accountnav button:disabled{opacity:.45;cursor:default}
+
+/* 2026-12-13：標示面板中正在查看的帳戶；面板打開時隱藏次要欄位，讓查核優先度與查核狀態留在可見範圍。 */
+#result-rows tr.current-row td{background:#eef6d8}
+#result-rows tr.current-row td:first-child{box-shadow:inset 4px 0 0 #3f6212}
+.median-note{color:#6b7a62;font-size:12px;margin-left:4px;white-space:nowrap}
+#results-view.with-case .col-explore,#results-view.with-case .col-split,#results-view.with-case .prio-why{display:none}
+#results-view.with-case .th-long{display:none}
+#results-view.with-case .results-table th,#results-view.with-case .results-table td{padding-left:8px;padding-right:8px}
+.version-note{margin:4px 0 8px;padding:6px 10px;border-left:3px solid #c9a227;background:#fbf6e3;color:#4b4a3a;font-size:13px;border-radius:4px}
