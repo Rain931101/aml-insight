@@ -180,8 +180,8 @@ function populate() {
   const positives = current.rows.filter(row => row[1] === 1).length;
   const alerts = current.rows.filter(row => row[columns[model][1]] === 1).length;
   $('#stats').innerHTML = [['測試帳戶',current.rows.length],['有標記／未標記',format(positives)+' / '+format(current.rows.length-positives)],['相關交易',edges.length],['提示帳戶',alerts]].map(([label,value]) => `<div class="stat"><span>${label}</span><strong>${typeof value === 'number' ? format(value) : value}</strong></div>`).join('');
-  // 模型準確度：設定與 seed 已在上方選單，狀態列只留頁面其他地方沒有的封存日期與門檻。
-  $('#status').textContent = performanceOnly ? `2026-11-16 封存 · 門檻 ${current.metrics[model].threshold.toFixed(5)}` : `主要結果（2026-11-16 封存）· ${setting} · seed ${seed} · 門檻 ${current.metrics[model].threshold.toFixed(5)} · 測試帳戶標記`;
+  // 設定與 seed 已在上方選單，狀態列只留頁面其他地方沒有的封存日期與門檻；誤判案例沒有版本分頁，另外標出「主要結果」。
+  $('#status').textContent = `${performanceOnly ? '' : '主要結果 · '}2026-11-16 封存 · 門檻 ${current.metrics[model].threshold.toFixed(5)}`;
   const [[tn, fp], [fn, tp]] = current.metrics[model].confusion_matrix;
   const pct = n => (100*n).toFixed(2)+'%';
   const performance = [
