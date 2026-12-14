@@ -1,7 +1,7 @@
 /* 開始分析 (home): the tool's starting point. Follows DESIGN_SYSTEM.md. */
 .tool-home{max-width:1180px;margin:0 auto;padding:clamp(20px,3vw,40px) clamp(16px,3vw,36px) 48px;color:#262725}
 .tool-hero{padding:clamp(20px,3vw,36px);background:#fff;border:1px solid #deddd5;border-radius:18px}
-.tool-eyebrow{margin:0 0 8px;color:#4b5b44;font-size:15px;font-weight:650}
+
 .tool-hero h1{margin:0;font-size:clamp(32px,3.6vw,48px);line-height:1.2;letter-spacing:-.02em}
 .tool-lede{max-width:46em;margin:14px 0 24px;color:#4b5b44;font-size:18px;line-height:1.7}
 .entry-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
