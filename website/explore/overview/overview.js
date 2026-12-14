@@ -25,7 +25,7 @@ function setupResearchVersions(){
    const extension=version==='extension';extra.hidden=!extension;
    for(const element of [$('#evaluation-controls'),$('#stats'),$('.performance'),$('#model-details')])element.hidden=extension;
    $('#status').hidden=extension||!$('#status').textContent;
-   // 主要結果的日期與設定已寫在狀態列，說明只在延伸研究顯示。
+   // 版本說明只在延伸研究顯示；主要結果的版本說明在名詞小幫手。
    $('#research-version-help').hidden=!extension;
    $('#research-version-help').textContent=extension?'延伸研究（2026-11-23 之後的追加實驗）：每個區塊使用各自標示的資料與模型設定，不能與主要結果混成同一次結果。':'';
    document.querySelector('h1').textContent=extension?'延伸研究':'模型抓得到多少？';
@@ -219,7 +219,7 @@ function populate() {
     const b=document.createElement('button');b.className='outline';b.textContent=label+' '+n+' 戶';b.onclick=()=>review(kind);return b;
   }));
   }
-  const source=$('#run-source');source.textContent='封存研究測試組 · 主要結果 '+setting+' · seed '+seed+' · '+modelName[model]+' ';
+  const source=$('#run-source');source.textContent='';
   const inspect=document.createElement('button');inspect.className='outline';inspect.textContent='查看這次訓練與選參紀錄';source.append(inspect);
   inspect.id='inspect-run';inspect.onclick=async()=>{const area=$('#run-detail');area.textContent='讀取中…';
     try{const response=await fetch('./run-records.json');if(!response.ok)throw Error();const run=(await response.json())[setting+'-'+seed];if(selection().join()!==[setting,seed,model].join())return;
@@ -329,7 +329,7 @@ function render() {
   }
   const all=reviewRows(), pages=Math.max(1,Math.ceil(all.length/pageSize));
   state.page=Math.min(state.page,pages-1);
-  $('#review-title').textContent=({budget:'依查核量排序的帳戶',tp:'提示且有標記的帳戶',queue:'我加入的帳戶',fp:'誤報案例：模型提示、帳戶未標記',fn:'漏掉案例：模型未提示、帳戶有標記'})[state.view]||'提示帳戶';
+  $('#review-title').textContent=({budget:'依查核量排序的帳戶',tp:'提示且有標記的帳戶',queue:'我加入的帳戶',fp:'誤報案例',fn:'漏掉案例'})[state.view]||'提示帳戶';
   const [score]=columns[selection()[2]], threshold=current.metrics[selection()[2]].threshold;
   // 與門檻差距：正值＝達到門檻（被提示），負值＝差多少才會被提示。
   const gap=v=>{const d=v-threshold;return (d>=0?'+':'−')+Math.abs(d).toFixed(5);};
@@ -406,7 +406,7 @@ function openTestCase(row){
   ];
   const related=edges.filter(([a,b])=>a===id||b===id);
   const examples=related.slice(0,3).map(([a,b,v,t])=>`時間步 ${t}：#${a} → #${b}，金額 ${v}`);
-  const evidence=[`帳戶相關交易共 ${related.length} 筆；以下節選前 ${Math.min(3,related.length)} 筆。可到研究過程查看完整交易。`,...examples].join('\n');
+  const evidence=[`帳戶相關交易共 ${related.length} 筆；以下節選前 ${Math.min(3,related.length)} 筆。`,...examples].join('\n');
   const dialog=$('#test-case');
   dialog.querySelector('h2').textContent='封存研究測試組 · 帳戶 #'+id;
   $('#test-context').textContent=row[pred]===row[1]?'模型判定與帳戶標記一致':row[pred]?'誤報：模型提示，帳戶未標記':'漏掉：模型未提示，帳戶有標記';
