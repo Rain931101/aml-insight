@@ -179,14 +179,14 @@ function testSummary(){
   const pos=rows.filter(r=>splitInfo.positive.has(r.nodeid)).length;
   const part=m=>{const tp=rows.filter(r=>r[m+'_pred']&&splitInfo.positive.has(r.nodeid)).length,fp=rows.filter(r=>r[m+'_pred']&&!splitInfo.positive.has(r.nodeid)).length;return `找到 ${tp} / ${pos}、誤報 ${fp}`};
   const others=result.rows.length-rows.length;
-  return `<details><summary>測試組標記與兩個模型的核對結果</summary><h3>測試組帳戶的評估結果</h3><p>測試帳戶 ${rows.length.toLocaleString()} 個，其中 ${pos} 個有標記。GraphSAGE：${part('graphsage')}；XGBoost：${part('xgboost')}。</p><p class="sourcesline">其餘 ${others.toLocaleString()} 個是訓練組或驗證組帳戶，模型在訓練、選參時已看過，分數偏高是預期現象，不能當成效能證據。本頁使用延伸研究的模型（2026-11-23）；主要結果請看「模型準確度」頁。切分依 seed 0，<a href="research-split.json" download>下載切分紀錄</a>。</p></details>`;
+  return `<details><summary>測試組標記與兩個模型的核對結果</summary><h3>測試組帳戶的評估結果</h3><p>測試帳戶 ${rows.length.toLocaleString()} 個，其中 ${pos} 個有標記。GraphSAGE：${part('graphsage')}；XGBoost：${part('xgboost')}。</p><p class="sourcesline">其餘 ${others.toLocaleString()} 個是訓練組或驗證組帳戶，模型在訓練、選參時已看過，分數偏高是預期現象，不能當成效能證據。切分依 seed 0，<a href="research-split.json" download>下載切分紀錄</a>。</p></details>`;
 }
 function presentFinding() {
   $('#result-source').textContent=sourceName();if($('#account-dialog').open)$('#account-dialog').close();
   const scope = scopeRows(), count = scope.filter(r => level(r) > 0).length, high = scope.filter(r => level(r) === 2).length;
   $('#finding').textContent = count ? (high ? `先查 ${high} 個高優先帳戶` : `先查 ${count} 個中優先帳戶`) + (high && count > high ? `，再看 ${count - high} 個中優先帳戶` : '') : '兩個模型都沒有發出提示';
   $('#next-action').textContent = count
-    ? '高優先＝兩個模型都提示；中優先＝只有一個模型提示。點「特徵與交易」核對交易，再決定是否追查。'
+    ? '點「特徵與交易」核對交易，再決定是否追查。'
     : '仍可能有漏掉的帳戶。可從排序前面的帳戶查看往來，並核對原始紀錄。';
   $('#sort').value = 'priority';
   $('#filter').value = splitInfo ? 'test' : 'all';
