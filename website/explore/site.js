@@ -47,12 +47,6 @@ for (const [label, href, symbol, group] of links) {
   }
   nav.append(item);
 }
-const sourceLink = document.createElement('a');
-sourceLink.href = 'https://github.com/Rain931101/aml-insight';
-sourceLink.target = '_blank';
-sourceLink.rel = 'noopener noreferrer';
-sourceLink.textContent = 'GitHub 研究原始碼 ↗';
-nav.append(sourceLink);
 
 // One glossary for the whole site, so every page uses the same words.
 const glossaryTerms = [
