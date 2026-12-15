@@ -310,23 +310,26 @@ function renderImportedNetwork(account, edges) {
     const tally = list => {const counts=new Map();for(const id of list)counts.set(id,(counts.get(id)||0)+1);return [...counts].sort((a,b)=>b[1]-a[1]||a[0]-b[0]);};
     const incoming = tally(filtered.filter(([,to])=>to===account).map(([from])=>from));
     const outgoing = tally(filtered.filter(([from])=>from===account).map(([,to])=>to));
-    const side = (ids,label,arrow) => {
+    // 流入、流出各一列：列標題寫方向，帳戶按鈕橫向排列、放不下自動換行。
+    const row = (ids,label) => {
       const group=document.createElement('div');
+      group.className='flow-row';
       const caption=document.createElement('strong');
-      caption.textContent=label+' · '+ids.length+' 帳戶';
-      group.append(caption);
+      caption.textContent=label+' · '+ids.length+' 個帳戶';
+      const chips=document.createElement('div');
+      chips.className='flow-chips';
       for(const [id,n] of ids.slice(0,8)){
         const button=document.createElement('button');
         button.className='outline';
-        button.textContent=arrow.replace('ID','#'+id+' · '+n+' 筆'+(twoWay.has(id)?' · ⇄ 雙向':''));
+        button.textContent=(twoWay.has(id)?'⇄ ':'')+'#'+id+' '+n+' 筆';
         button.onclick=()=>{counterparty.value=id===account?'all':String(id);offset=0;update();};
-        group.append(button);
+        chips.append(button);
       }
-      if(ids.length>8){const more=document.createElement('small');more.textContent='還有 '+(ids.length-8)+' 個 · 見下方交易表';group.append(more);}
+      if(ids.length>8){const more=document.createElement('small');more.textContent='還有 '+(ids.length-8)+' 個';chips.append(more);}
+      group.append(caption,chips);
       return group;
     };
-    const center=document.createElement('strong');center.textContent='#'+account;
-    graph.replaceChildren(side(incoming,'流入','ID →'),center,side(outgoing,'流出','→ ID'));
+    graph.replaceChildren(...[[incoming,'流入 → #'+account],[outgoing,'#'+account+' → 流出']].filter(([ids])=>ids.length).map(([ids,label])=>row(ids,label)));
     details.innerHTML='<table><thead><tr><th>時間步</th><th>來源</th><th>去向</th><th>金額</th></tr></thead><tbody>'+
       filtered.slice(offset,offset+25).map(([from,to,value,time])=>
         '<tr><td>'+time+'</td><td>#'+from+'</td><td>#'+to+'</td><td>'+value.toLocaleString('zh-TW')+'</td></tr>').join('')+
@@ -341,7 +344,7 @@ function renderImportedNetwork(account, edges) {
   direction.onchange=counterparty.onchange=()=>{offset=0;update();};
   const hint = document.createElement('p');
   hint.className = 'flow-hint';
-  hint.textContent = '點帳戶只看與它之間的交易；箭頭代表資金方向。';
+  hint.textContent = '⇄ 雙向往來 · 點帳戶只看與它之間的交易';
   panel.append(heading,controls,graph,hint,details);
   body.querySelector('.scorepair').after(panel);
   update();
