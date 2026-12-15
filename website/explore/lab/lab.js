@@ -31,7 +31,7 @@ async function render(){const version=++renderVersion;charts.forEach(c=>c.destro
   const run=(await load('evaluation.json'))[S.setting][S.seed];if(version!==renderVersion)return;
   const r=run.rows.find(row=>row[0]===S.account),n=document.createElement('p');n.className='notice';
   n.textContent=r?'帳戶 #'+S.account+' · '+(Number(r[1])===1?'有標記':'未標記')+' · '+Object.entries(indices).map(([m,[,idx]])=>modelNames[m]+' '+(r[idx]?'提示':'未提示')).join('／'):'此帳戶不在本次測試切分，沒有封存測試判定。';
-  const a=document.createElement('a');a.href='../overview/?run=1&setting='+S.setting+'&model='+S.evalModel+'&seed='+S.seed;a.textContent=' 查看這次訓練';n.append(a);$('#stage-content').prepend(n);
+  if(S.setting==='S2'&&S.evalModel==='xgboost'){const a=document.createElement('a');a.href='?stage=training&model=xgb&seed='+S.seed;a.textContent=' 查看這次訓練';n.append(a);}$('#stage-content').prepend(n);
  }syncURL()}catch(e){if(version!==renderVersion)return;$('#stage-content').innerHTML=`<div class="error"><h3>無法展示這一步</h3><p>${esc(e.message)}</p><button class="outline" id="retry">重新讀取</button></div>`;$('#retry').onclick=render}}
 
 // Keep one research question visible at a time; retain the active view on rerender.

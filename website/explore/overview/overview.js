@@ -209,7 +209,7 @@ function populate() {
   function updateBudget(){
     state.budgetRows=sorted.slice(0,Number($('#budget').value));
     const found=state.budgetRows.filter(r=>r[1]===1).length;
-    $('#budget-result').textContent='依模型分數查前 '+state.budgetRows.length+' 戶，可找到 '+found+' 個有標記帳戶，還有 '+(positives-found)+' 戶未納入。';
+    $('#budget-result').textContent='依模型分數查前 '+state.budgetRows.length+' 戶，其中 '+found+' 戶有標記；其餘 '+(positives-found)+' 個有標記帳戶在前 '+state.budgetRows.length+' 戶之外。';
   }
   updateBudget();$('#budget').onchange=()=>{updateBudget();state.page=0;render();};
   function review(kind){state.view=kind;state.page=0;render();$('#review-title').focus();}
@@ -219,17 +219,6 @@ function populate() {
     const b=document.createElement('button');b.className='outline';b.textContent=label+' '+n+' 戶';b.onclick=()=>review(kind);return b;
   }));
   }
-  const source=$('#run-source');source.textContent='';
-  const inspect=document.createElement('button');inspect.className='outline';inspect.textContent='查看這次訓練與選參紀錄';source.append(inspect);
-  inspect.id='inspect-run';inspect.onclick=async()=>{const area=$('#run-detail');area.textContent='讀取中…';
-    try{const response=await fetch('./run-records.json');if(!response.ok)throw Error();const run=(await response.json())[setting+'-'+seed];if(selection().join()!==[setting,seed,model].join())return;
-    area.textContent=run.source+' · '+modelName[model]+' · '+(model==='xgboost'?'依驗證組 AP 選取，採用 '+run.selection.best_params.n_estimators+' 棵樹。':model==='rule_based'?'依固定規則產生排序。':'依驗證表現從 '+run.graphsage.training_config.epochs+' 輪選取第 '+run.graphsage.training_config.selected_epoch+' 輪。選取依據：'+run.graphsage.training_config.selection);
-    const exportBtn=document.createElement('button');exportBtn.textContent='下載此實驗紀錄';exportBtn.className='outline';exportBtn.onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(run,null,2)],{type:'application/json'}));const l=document.createElement('a');l.href=u;l.download=run.source+'.json';l.click();setTimeout(()=>URL.revokeObjectURL(u),2000);};area.append(exportBtn);
-    }catch{area.textContent='紀錄讀取失敗，請再試一次。';}};
-  $('#run-detail').replaceChildren();
-  const record=document.createElement('a');record.href='../lab/evaluation.json';record.download='evaluation.json';record.textContent='下載本次結果所在的封存紀錄';source.append(record);
-  if(setting==='S2' && model==='xgboost'){const t=document.createElement('a');t.href='../lab/?stage=training&model=xgb&seed='+seed;t.textContent='　查看這次訓練';source.append(t);}
-  else source.append(model==='rule_based'?' · 規則式沒有訓練輪次。':' · 此版本未提供可核對的逐輪訓練曲線。');
   state.page = 0;
   render();
 }
@@ -378,7 +367,7 @@ try {
   if (performanceOnly) {
     for (const id of ['review-controls', 'timeline', 'review', 'budget-open', 'outcome-links']) $('#'+id).remove();
   }
-  $('#dashboard').hidden=false; const query=new URLSearchParams(location.search);for(const id of ['setting','model','seed']){const element=$('#'+id),v=query.get(id);if([...element.options].some(o=>o.value===v))element.value=v;}populate();if(query.get('run')==='1')$('#inspect-run').click(); if(!performanceOnly && new URLSearchParams(location.search).get('case')==='fn'){state.view='fn';render();const first=reviewRows()[0];if(first)openTestCase(first);} if (!performanceOnly) new ResizeObserver(draw).observe($('#chart'));
+  $('#dashboard').hidden=false; const query=new URLSearchParams(location.search);for(const id of ['setting','model','seed']){const element=$('#'+id),v=query.get(id);if([...element.options].some(o=>o.value===v))element.value=v;}populate();if(!performanceOnly && new URLSearchParams(location.search).get('case')==='fn'){state.view='fn';render();const first=reviewRows()[0];if(first)openTestCase(first);} if (!performanceOnly) new ResizeObserver(draw).observe($('#chart'));
 } catch { $('#status').textContent='無法載入封存研究資料。請重新整理頁面。'; }
 
 try {
