@@ -58,3 +58,4 @@
 [data-desk=analyze] .analysis>.steps{margin-bottom:16px}
 [data-desk=analyze] .analysis>#recovery-notice{margin:0 0 16px}
 @media(max-width:600px){[data-desk=analyze] .headline h1+p{margin-top:6px}[data-desk=analyze] .analysis>.headline{margin-bottom:20px}[data-desk=analyze] .analysis>.steps{margin-bottom:12px}[data-desk=analyze] .analysis>#recovery-notice{margin-bottom:12px}}
+.feature-table td:nth-child(n+2),.feature-table th:nth-child(n+2){text-align:right;font-variant-numeric:tabular-nums}.feature-table .feature-group th{text-align:left;padding-top:12px;font-size:.8125rem;color:#5d6a52}.evidence-links{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}.evidence-links button{white-space:nowrap}

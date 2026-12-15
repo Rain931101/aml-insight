@@ -227,7 +227,7 @@ for(const id of ['sort','filter','search','review-filter'])$('#'+id).addEventLis
 function openAccount(id, view='reason'){activeFeature='';selected=result.rows.find(r=>r.nodeid===id);detailView=view;renderAccount();const d=$('#account-dialog');
 if(matchMedia('(min-width:1000px)').matches){const results=$('#results-view');results.append(d);results.classList.add('with-case');if(!d.open)d.show();markCurrentRow();d.querySelector('h2').scrollIntoView({block:'nearest'});return;}
 scrollLock={y:scrollY};document.documentElement.classList.add('modal-open');Object.assign(document.body.style,{position:'fixed',top:`-${scrollLock.y}px`,left:'0',right:'0'});d.showModal()}
-function renderAccount(){const r=selected;$('#account-title').textContent='帳戶 #'+r.nodeid+' · '+sourceName();updateAccountNav();$$('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===detailView)));const scores=`<div class="scorepair"><div><small>XGBoost / 門檻 ${result.thresholds.xgboost.toFixed(5)}</small><strong>${fmtScore(r.xgboost_score)}</strong></div><div><small>GraphSAGE / 門檻 ${result.thresholds.graphsage.toFixed(5)}</small><strong>${fmtScore(r.graphsage_score)}</strong></div></div>`;if(detailView==='report'){renderReport(r);return}if(detailView==='evidence'){renderEvidence(r);return}if(detailView==='reason' && !r.shap){$('#account-body').innerHTML=scores+'<p class="notice">'+(level(r)===2?'兩個模型的分數都達到門檻，因此列為高優先。':level(r)===1?'一個模型達到門檻，因此列為中優先。':'兩個模型都未達門檻；仍可能漏掉。')+' 模型分數不是犯罪機率。下列是實際輸入特徵，不代表每項都讓分數上升，也不等同因果解釋。</p><h3>本次評分使用的帳戶特徵</h3><p class="sourcesline">「全體中位數」是本次分析 '+result.rows.length.toLocaleString('zh-TW')+' 個帳戶的中間值，可用來判斷數值偏高或偏低；高於中位數不代表可疑。</p>'+Object.entries(r.features).sort(([a],[b])=>Number(b==='in_tx_count')-Number(a==='in_tx_count')).map(([k,v])=>'<p>'+esc(names[k]||k)+'：'+fmtFeature(k,v)+' '+medianNote(k)+' '+evidenceButton(k)+'</p>').join('');return}if(detailView==='reason'){const entries=Object.entries(r.shap).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]));$('#account-body').innerHTML=scores+'<h3>XGBoost 的逐特徵貢獻</h3><p class="sourcesline">正值推向「有標記」，負值推向「未標記」。這是 raw margin 的 TreeSHAP，不是機率百分點；GraphSAGE 分數不以這份 SHAP 解釋。</p>'+entries.map(([k,v])=>`<div class="reasonrow ${v<0?'negative':''}"><span>${names[k]||k}</span><span>輸入 ${fmtFeature(k,r.features[k])} ${medianNote(k)}</span><b>${v>=0?'+':''}${v.toFixed(4)}</b>${evidenceButton(k)}</div>`).join('')+`<p class="margin-summary">基底 margin ${r.base_margin.toFixed(5)} ＋ 貢獻總和 ${(r.raw_margin-r.base_margin).toFixed(5)} ＝ raw margin ${r.raw_margin.toFixed(5)}。sigmoid 後為 ${fmtScore(r.xgboost_score)}。每次推論都會檢查加總一致性。</p>`}else{const edges=result.edges.filter(e=>e.sourceNodeId===r.nodeid||e.targetNodeId===r.nodeid);const incoming=edges.filter(e=>e.targetNodeId===r.nodeid).reduce((s,e)=>s+e.transaction_count,0),outgoing=edges.filter(e=>e.sourceNodeId===r.nodeid).reduce((s,e)=>s+e.transaction_count,0);$('#account-body').innerHTML=scores+`<p class="relationlist">流入 ${incoming} 筆 ↘　<b>#${r.nodeid}</b>　↗ 流出 ${outgoing} 筆</p><p class="sourcesline">以下為本次匯入資料的實際聚合關係，不是封存案例。自轉交易同時計入流入與流出。</p><div class="tablewrap"><table><thead><tr><th>來源</th><th>去向</th><th>交易筆數</th><th>金額合計</th></tr></thead><tbody>${edges.map(e=>`<tr><td>#${e.sourceNodeId}</td><td>#${e.targetNodeId}</td><td>${e.transaction_count}</td><td>${e.amount_sum.toFixed(2)}</td></tr>`).join('')||'<tr><td colspan="4">此帳戶沒有交易。</td></tr>'}</tbody></table></div>`;renderImportedNetwork(r.nodeid,edges)}}
+function renderAccount(){const r=selected;$('#account-title').textContent='帳戶 #'+r.nodeid+' · '+sourceName();updateAccountNav();$$('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===detailView)));const scores=`<div class="scorepair"><div><small>XGBoost / 門檻 ${result.thresholds.xgboost.toFixed(5)}</small><strong>${fmtScore(r.xgboost_score)}</strong></div><div><small>GraphSAGE / 門檻 ${result.thresholds.graphsage.toFixed(5)}</small><strong>${fmtScore(r.graphsage_score)}</strong></div></div>`;if(detailView==='report'){renderReport(r);return}if(detailView==='evidence'){renderEvidence(r);return}if(detailView==='reason' && !r.shap){$('#account-body').innerHTML=scores+'<p class="notice">'+(level(r)===2?'兩個模型的分數都達到門檻，因此列為高優先。':level(r)===1?'一個模型達到門檻，因此列為中優先。':'兩個模型都未達門檻；仍可能漏掉。')+' 模型分數不是犯罪機率。下列是實際輸入特徵，不代表每項都讓分數上升，也不等同因果解釋。</p><h3>本次評分使用的帳戶特徵</h3><p class="sourcesline">中位數＝本次 '+result.rows.length.toLocaleString('zh-TW')+' 個帳戶的中間值；高於中位數不代表可疑。</p>'+featureTable(r)+evidenceBar(r);return}if(detailView==='reason'){const entries=Object.entries(r.shap).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]));$('#account-body').innerHTML=scores+'<h3>XGBoost 的逐特徵貢獻</h3><p class="sourcesline">正值推向「有標記」，負值推向「未標記」。這是 raw margin 的 TreeSHAP，不是機率百分點；GraphSAGE 分數不以這份 SHAP 解釋。</p>'+entries.map(([k,v])=>`<div class="reasonrow ${v<0?'negative':''}"><span>${names[k]||k}</span><span>輸入 ${fmtFeature(k,r.features[k])} ${medianNote(k)}</span><b>${v>=0?'+':''}${v.toFixed(4)}</b></div>`).join('')+`<p class="margin-summary">基底 margin ${r.base_margin.toFixed(5)} ＋ 貢獻總和 ${(r.raw_margin-r.base_margin).toFixed(5)} ＝ raw margin ${r.raw_margin.toFixed(5)}。sigmoid 後為 ${fmtScore(r.xgboost_score)}。每次推論都會檢查加總一致性。</p>`}else{const edges=result.edges.filter(e=>e.sourceNodeId===r.nodeid||e.targetNodeId===r.nodeid);const incoming=edges.filter(e=>e.targetNodeId===r.nodeid).reduce((s,e)=>s+e.transaction_count,0),outgoing=edges.filter(e=>e.sourceNodeId===r.nodeid).reduce((s,e)=>s+e.transaction_count,0);$('#account-body').innerHTML=scores+`<p class="relationlist">流入 ${incoming} 筆 ↘　<b>#${r.nodeid}</b>　↗ 流出 ${outgoing} 筆</p><p class="sourcesline">以下為本次匯入資料的實際聚合關係，不是封存案例。自轉交易同時計入流入與流出。</p><div class="tablewrap"><table><thead><tr><th>來源</th><th>去向</th><th>交易筆數</th><th>金額合計</th></tr></thead><tbody>${edges.map(e=>`<tr><td>#${e.sourceNodeId}</td><td>#${e.targetNodeId}</td><td>${e.transaction_count}</td><td>${e.amount_sum.toFixed(2)}</td></tr>`).join('')||'<tr><td colspan="4">此帳戶沒有交易。</td></tr>'}</tbody></table></div>`;renderImportedNetwork(r.nodeid,edges)}}
 $$('[data-view]').forEach(b=>b.onclick=()=>{detailView=b.dataset.view;renderAccount()});$('#close-account').onclick=()=>$('#account-dialog').close();$('#prev-account').onclick=()=>stepAccount(-1);$('#next-account').onclick=()=>stepAccount(1);$('#account-dialog').addEventListener('close',()=>{renderRows();$('#results-view').classList.remove('with-case');document.documentElement.classList.remove('modal-open');Object.assign(document.body.style,{position:'',top:'',left:'',right:''});if(scrollLock)window.scrollTo(0,scrollLock.y);scrollLock=null});
 function download(text,type,name){const u=URL.createObjectURL(new Blob([text],{type})),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),3000)}
 function csv(rows){return '\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\n')}
@@ -350,8 +350,31 @@ function renderImportedNetwork(account, edges) {
   update();
 }
 
-function evidenceButton(feature) {
-  return '<button class="outline" data-evidence="'+esc(feature)+'">查看相關交易</button>';
+// 特徵表：依「交易次數、時間、往來對象」分組，本帳戶與全體中位數並排。
+const featureGroups=[['交易次數',['in_tx_count','out_tx_count']],['時間',['active_step_count','mean_interarrival_steps','median_interarrival_steps']],['往來對象',['in_degree','out_degree','neighbor_count','local_density','two_hop_neighbor_count']]];
+function plainFeature(k,v){return intFeatures.has(k)&&Number.isInteger(v)?v.toLocaleString('zh-TW'):v.toFixed(3);}
+function medianText(k){const m=featureMedian(k);if(m==null)return '—';return intFeatures.has(k)?(Number.isInteger(m)?m.toLocaleString('zh-TW'):m.toFixed(1)):m.toFixed(3);}
+function featureTable(r){
+  const label=k=>esc(names[k]||k)+(stepFeatures.has(k)?'（時間步）':'');
+  return '<div class="tablewrap"><table class="feature-table"><thead><tr><th>特徵</th><th>本帳戶</th><th>全體中位數</th></tr></thead><tbody>'+
+    featureGroups.map(([group,keys])=>'<tr class="feature-group"><th colspan="3">'+group+'</th></tr>'+
+      keys.filter(k=>k in r.features).map(k=>'<tr><td>'+label(k)+'</td><td>'+plainFeature(k,r.features[k])+'</td><td>'+medianText(k)+'</td></tr>').join('')).join('')+
+    '</tbody></table></div>';
+}
+// 特徵相關的交易只有四種不同範圍；按鈕上直接標出筆數。
+function evidenceRecords(id,f){
+  const tx=result.transactions, direct=tx.filter(([a,b])=>a===id||b===id);
+  const neighbors=new Set(direct.flatMap(([a,b])=>[a,b]).filter(n=>n!==id));
+  if(f.startsWith('in_')) return [direct.filter(t=>t[1]===id),'此帳戶所有流入'];
+  if(f.startsWith('out_')) return [direct.filter(t=>t[0]===id),'此帳戶所有流出'];
+  if(f==='local_density') return [tx.filter(([a,b])=>neighbors.has(a)&&neighbors.has(b)),'一階鄰居彼此間的交易'];
+  if(f==='two_hop_neighbor_count') return [tx.filter(([a,b])=>(neighbors.has(a)&&b!==id&&!neighbors.has(b))||(neighbors.has(b)&&a!==id&&!neighbors.has(a))),'一階鄰居與外圍帳戶間的交易'];
+  return [direct,'此帳戶所有流入與流出'];
+}
+function evidenceBar(r){
+  const counted=Array.isArray(result.transactions);
+  const button=(f,label)=>'<button class="outline" data-evidence="'+f+'">'+label+(counted?' '+evidenceRecords(r.nodeid,f)[0].length.toLocaleString('zh-TW')+' 筆':'')+'</button>';
+  return '<div class="evidence-links"><span>查看交易：</span>'+button('in_tx_count','流入')+button('out_tx_count','流出')+button('local_density','鄰居之間')+button('two_hop_neighbor_count','鄰居與外圍')+'</div>';
 }
 $('#account-body').addEventListener('click', event=>{
   const button=event.target.closest('[data-evidence]');
@@ -378,13 +401,7 @@ function renderEvidence(row) {
   body.innerHTML='<h3 id="evidence-heading" tabindex="-1"></h3><p id="scope"></p><div class="tablewrap"></div><div class="pager"></div>';
   $('#evidence-heading').textContent=(names[f]||f)+' · '+fmtFeature(f,row.features[f]);
   if(!Array.isArray(tx)){ $('#scope').textContent='本次服務僅提供彙總資料，可在交易往來查看帳戶關係。'; return; }
-  const direct=tx.filter(([a,b])=>a===id||b===id);
-  const neighbors=new Set(direct.flatMap(([a,b])=>[a,b]).filter(n=>n!==id));
-  let records=direct, scope='此帳戶所有流入與流出';
-  if(f.startsWith('in_')) {records=direct.filter(t=>t[1]===id);scope='此帳戶所有流入';}
-  if(f.startsWith('out_')) {records=direct.filter(t=>t[0]===id);scope='此帳戶所有流出';}
-  if(f==='local_density'){records=tx.filter(([a,b])=>neighbors.has(a)&&neighbors.has(b));scope='一階鄰居彼此間的交易';}
-  if(f==='two_hop_neighbor_count'){records=tx.filter(([a,b])=>(neighbors.has(a)&&b!==id&&!neighbors.has(b))||(neighbors.has(b)&&a!==id&&!neighbors.has(a)));scope='一階鄰居與外圍帳戶間的交易';}
+  let [records,scope]=evidenceRecords(id,f);
   $('#scope').textContent=`時間步 ${result.audit.min_step}–${result.audit.max_step} · ${scope} · ${records.length} 筆。特徵由整段觀測資料計算。`;
   let offset=0;
   const allRecords=records, counts=new Map();
