@@ -1,0 +1,10 @@
+/* 怎麼解讀結果：沿用首頁 home-tool.css 的版面，只補表格與說明文字。 */
+.guide>.tool-panel{margin-top:12px}
+.guide-table{width:100%;border-collapse:collapse;font-size:15px}
+.guide-table th,.guide-table td{padding:8px;border-bottom:1px solid #deddd5;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.guide-table th:first-child,.guide-table td:first-child{text-align:left}
+.guide-table th{color:#4b5b44;font-weight:650}
+.guide-total td{border-top:2px solid #262725}
+.guide .tool-panel ul{margin:0 0 12px;padding-left:1.2em;display:grid;gap:8px}
+.guide .guide-note,.guide .guide-source{margin:10px 0 0;color:#4b5b44;font-size:14px;line-height:1.6}
+.guide .guide-source{margin-top:16px}

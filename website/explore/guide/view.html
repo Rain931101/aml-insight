@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>怎麼解讀結果 · AML Insight</title>
+  <link rel="stylesheet" href="../site.css">
+  <link rel="stylesheet" href="../workspace-shell.css?v=motion5">
+  <link rel="stylesheet" href="../view.css?v=mobile1">
+  <link rel="stylesheet" href="../home-tool.css?v=trim1">
+  <link rel="stylesheet" href="guide.css?v=guide1">
+</head>
+<body class="site-home">
+  <main class="tool-home guide" id="site-main">
+    <header class="tool-hero">
+      <h1>怎麼解讀查核清單</h1>
+      <p class="tool-lede">以下數字來自「開始分析」使用的同一個模型，在 AMLSim 合成資料測試組 4,000 個帳戶上的結果；其中 361 個有標記（9.0%）。</p>
+    </header>
+
+    <section class="tool-panel" aria-labelledby="trust-title">
+      <h2 id="trust-title">清單可以信到什麼程度</h2>
+      <p>高優先裡大約 9 成帳戶真的有標記，中優先約 4 成，低優先約 2%。先查高、中優先，大約能找到 8 成有標記的帳戶；約 2 成會落在低優先，被漏掉。</p>
+      <div class="format-scroll">
+        <table class="guide-table">
+          <thead><tr><th>優先度</th><th>帳戶數</th><th>其中有標記</th><th>有標記比例</th><th>佔全部有標記帳戶</th></tr></thead>
+          <tbody>
+            <tr><td>高（兩個模型都提示）</td><td>256</td><td>237</td><td><b>92.6%</b></td><td>65.7%</td></tr>
+            <tr><td>中（一個模型提示）</td><td>105</td><td>45</td><td><b>42.9%</b></td><td>12.5%</td></tr>
+            <tr><td>低（都沒有提示）</td><td>3,639</td><td>79</td><td><b>2.2%</b></td><td>21.9%</td></tr>
+            <tr class="guide-total"><td>高＋中</td><td>361</td><td>282</td><td>78.1%</td><td><b>78.1%</b></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="tool-grid guide-grid">
+      <section class="tool-panel tool-steps" aria-labelledby="order-title">
+        <h2 id="order-title">建議的查核順序</h2>
+        <ol>
+          <li><b>先查高優先</b><span>兩個模型都提示，最值得先核對交易。</span></li>
+          <li><b>再查中優先</b><span>只有一個模型提示，約一半以上是誤報，需要多看交易往來。</span></li>
+          <li><b>低優先不等於安全</b><span>有時間就從排序前面的帳戶抽查。</span></li>
+        </ol>
+      </section>
+
+      <section class="tool-panel" aria-labelledby="errors-title">
+        <h2 id="errors-title">模型常犯的錯</h2>
+        <ul>
+          <li><b>漏掉的帳戶</b>：交易比較少、間隔比較長，看起來和一般帳戶相近。</li>
+          <li><b>誤報的帳戶</b>：往來對象多、交易頻繁，看起來像有標記帳戶。</li>
+        </ul>
+        <div class="format-scroll">
+          <table class="guide-table">
+            <thead><tr><th>中位數</th><th>找到的</th><th>漏掉的</th><th>誤報</th><th>一般帳戶</th></tr></thead>
+            <tbody>
+              <tr><td>帳戶數</td><td>237</td><td>79</td><td>19</td><td>3,560</td></tr>
+              <tr><td>流入筆數</td><td>10</td><td>5</td><td>6</td><td>4</td></tr>
+              <tr><td>流出筆數</td><td>9</td><td>6</td><td>7</td><td>5</td></tr>
+              <tr><td>平均事件間隔（時間步）</td><td>5.11</td><td>8.64</td><td>7.46</td><td>9.82</td></tr>
+              <tr><td>相鄰帳戶數</td><td>13</td><td>12</td><td>13</td><td>9</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="guide-note">找到的＝高優先且有標記；漏掉的＝低優先且有標記；誤報＝高優先但未標記；一般帳戶＝低優先且未標記。這是描述性比較，不是原因分析；誤報只有 19 個，樣本很少。</p>
+      </section>
+
+      <section class="tool-panel tool-caution" aria-labelledby="limits-title">
+        <h2 id="limits-title">這些數字的限制</h2>
+        <ul>
+          <li>這是合成資料的成績，不代表真實銀行的效能；用在真實資料前需要重新驗證。</li>
+          <li>模型來自延伸研究（2026-11-23），是在已看過測試組結果後做的追蹤分析，成績可能偏樂觀。</li>
+          <li>模型分數不是犯罪機率，「提示」也不是犯罪證據。</li>
+          <li>研究細節請看選單「研究資料 · 示範資料」中的頁面。</li>
+        </ul>
+      </section>
+    </div>
+
+    <p class="guide-source">計算方式：以網站內建模型重新推論完整研究交易資料，只統計 seed 0 切分的測試組帳戶。</p>
+    <a class="tool-link guide-start" href="../analyze/">開始分析 →</a>
+  </main>
+</body>
+</html>
