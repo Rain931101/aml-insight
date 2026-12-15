@@ -298,25 +298,31 @@ function renderImportedNetwork(account, edges) {
   details.className = 'tablewrap';
   let offset = 0;
   const events = (result.transactions || []).filter(([from,to]) => from === account || to === account);
+  // 雙向往來：同一帳戶既轉入也收過本帳戶的錢（不含自己轉給自己）。
+  const senders = new Set(events.filter(([,to]) => to === account).map(([from]) => from));
+  const twoWay = new Set(events.filter(([from,to]) => from === account && to !== account && senders.has(to)).map(([,to]) => to));
   function update() {
     const target = counterparty.value === 'all' ? null : Number(counterparty.value);
     const filtered = events.filter(([from,to]) =>
       (target === null || from === target || to === target) &&
       (direction.value === 'all' || (direction.value === 'in' ? to === account : from === account)));
-    const incoming = [...new Set(filtered.filter(([,to])=>to===account).map(([from])=>from))];
-    const outgoing = [...new Set(filtered.filter(([from])=>from===account).map(([,to])=>to))];
+    // 依交易筆數排序（同筆數依帳戶 ID），每個帳戶標出筆數。
+    const tally = list => {const counts=new Map();for(const id of list)counts.set(id,(counts.get(id)||0)+1);return [...counts].sort((a,b)=>b[1]-a[1]||a[0]-b[0]);};
+    const incoming = tally(filtered.filter(([,to])=>to===account).map(([from])=>from));
+    const outgoing = tally(filtered.filter(([from])=>from===account).map(([,to])=>to));
     const side = (ids,label,arrow) => {
       const group=document.createElement('div');
       const caption=document.createElement('strong');
       caption.textContent=label+' · '+ids.length+' 帳戶';
       group.append(caption);
-      for(const id of ids.slice(0,8)){
+      for(const [id,n] of ids.slice(0,8)){
         const button=document.createElement('button');
         button.className='outline';
-        button.textContent=arrow.replace('ID','#'+id);
+        button.textContent=arrow.replace('ID','#'+id+' · '+n+' 筆'+(twoWay.has(id)?' · ⇄ 雙向':''));
         button.onclick=()=>{counterparty.value=id===account?'all':String(id);offset=0;update();};
         group.append(button);
       }
+      if(ids.length>8){const more=document.createElement('small');more.textContent='還有 '+(ids.length-8)+' 個 · 見下方交易表';group.append(more);}
       return group;
     };
     const center=document.createElement('strong');center.textContent='#'+account;
@@ -333,7 +339,10 @@ function renderImportedNetwork(account, edges) {
     }
   }
   direction.onchange=counterparty.onchange=()=>{offset=0;update();};
-  panel.append(heading,controls,graph,details);
+  const hint = document.createElement('p');
+  hint.className = 'flow-hint';
+  hint.textContent = '點帳戶只看與它之間的交易；箭頭代表資金方向。';
+  panel.append(heading,controls,graph,hint,details);
   body.querySelector('.scorepair').after(panel);
   update();
 }
