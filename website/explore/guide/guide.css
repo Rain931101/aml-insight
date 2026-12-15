@@ -8,3 +8,6 @@
 .guide .tool-panel ul{margin:0 0 12px;padding-left:1.2em;display:grid;gap:8px}
 .guide .guide-note,.guide .guide-source{margin:10px 0 0;color:#4b5b44;font-size:14px;line-height:1.6}
 .guide .guide-source{margin-top:16px}
+.guide .guide-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.guide .guide-grid .tool-steps{grid-column:auto}
+@media(max-width:700px){.guide .guide-grid{grid-template-columns:1fr}}
