@@ -51,7 +51,7 @@
 
 #research-versions[hidden],#research-version-help[hidden]{display:none!important}
 
-/* 查核紀錄: only the user's own review table; research blocks belong to 模型準確度 and 誤判案例 */
+/* 查核紀錄: only the user's own review table; research blocks belong to 模型準確度 */
 body[data-task=notes] .workbench-main>.eyebrow,body[data-task=notes] :is(#research-versions,#research-version-help,#evaluation-controls,#status){display:none!important}
 body[data-task=notes] #dashboard{display:block!important}
 body[data-task=notes] #dashboard>:not(#import-notes){display:none!important}
@@ -66,33 +66,13 @@ body[data-task=notes] .evidence-layout>:not(#dashboard){display:none!important}
 #import-notes .review-2{color:#9a5b00}
 #import-notes .review-empty,#import-notes .review-foot{color:var(--muted,#66665e);line-height:1.7}
 
-/* 查核紀錄: 誤判案例 section */
-#import-notes .review-section{margin:22px 0 8px;font-size:1.05rem}
-#import-notes .review-actions{white-space:nowrap}
-#import-notes .review-actions .textbutton+.textbutton{margin-left:10px}
-
-/* 2026-12-14 誤判案例：不再顯示與「模型準確度」相同的四張統計卡；改用「誤報／漏掉」兩張大卡片切換下方清單。 */
-body[data-desk][data-task=errors] #dashboard>#stats{display:none}
-body[data-task=errors] #review-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:4px 0 16px}
-body[data-task=errors] #review-controls>button{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:4px;width:auto;height:auto;min-height:0;margin:0;padding:18px 20px;border:2px solid transparent;border-radius:21px;background:#f7f8f4;color:#1f2a1c;font:inherit;text-align:left;white-space:normal;box-shadow:none;cursor:pointer;transition:border-color .15s ease,background-color .15s ease}
-body[data-task=errors] #review-controls>button:hover{border-color:#b9c9a8}
-body[data-task=errors] #review-controls>button[aria-pressed=true]{background:#f8dc80;border-color:#304724}
-body[data-task=errors] #review-controls>button:focus-visible{outline:3px solid #7354a4;outline-offset:3px}
-body[data-task=errors] #review-controls .case-label{font-size:16px;font-weight:700;color:#304724}
-body[data-task=errors] #review-controls .case-count{font-size:clamp(34px,4.4vw,56px);font-weight:700;line-height:1.05;color:#1f2a1c}
-body[data-task=errors] #review-controls .case-desc{font-size:15px;line-height:1.45;color:#3d4b37}
-body[data-task=errors] #review-controls .case-total{font-size:13px;color:#5d6d55}
-@media(max-width:600px){body[data-task=errors] #review-controls{gap:8px}body[data-task=errors] #review-controls>button{padding:14px}body[data-task=errors] #review-controls .case-desc{font-size:14px}}
-@media(prefers-reduced-motion:reduce){body[data-task=errors] #review-controls>button{transition:none}}
-
-/* 2026-12-14 統一間距（模型準確度／誤判案例／查核紀錄共用）：
+/* 2026-12-14 統一間距（模型準確度／查核紀錄共用）：
    同一組內用小間距（標題→副標題 8px、狀態列→下方內容 8px），區塊之間用大間距（副標題→第一個區塊 24px、其餘區塊 16px）。 */
 body[data-desk=overview] .workbench-main>h1{margin:0}
 body[data-desk=overview] .workbench-main>h1+p{margin:8px 0 24px}
 body[data-desk=overview] .workbench-main>:is(#research-versions,#research-version-help,#evaluation-controls){margin:0 0 16px}
 body[data-desk=overview] .workbench-main>#status{margin:0 0 8px}
 body[data-desk=overview] .evidence-layout,body[data-desk=overview] #dashboard{row-gap:16px}
-body[data-desk=overview][data-task=errors] #review-controls{margin:0}
 @media(max-width:600px){body[data-desk=overview] .workbench-main>h1+p{margin:6px 0 20px}body[data-desk=overview] .workbench-main>:is(#research-versions,#research-version-help,#evaluation-controls){margin-bottom:12px}body[data-desk=overview] .evidence-layout,body[data-desk=overview] #dashboard{row-gap:12px}}
 
 /* 2026-12-14 版本分頁按鈕改圓角：外框 24px 圓角、14px 內距，按鈕用 10px（與下方選單一致）。 */
